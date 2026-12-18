@@ -45,4 +45,41 @@ describe('readAdminCredentials', () => {
       }).password,
     ).toBe('12345678');
   });
+
+  it.each([
+    ['trop court (2 caractères)', 'ab'],
+    ['trop long (21 caractères)', 'a'.repeat(21)],
+    ['caractère interdit (espace)', 'jean pierre'],
+  ])('refuse un ADMIN_USERNAME %s', (_label, username) => {
+    expect(() =>
+      readAdminCredentials({
+        ADMIN_USERNAME: username,
+        ADMIN_PASSWORD: 'un-vrai-mot-de-passe',
+      }),
+    ).toThrow(/ADMIN_USERNAME/);
+  });
+
+  it('accepte un ADMIN_USERNAME de 20 caractères (limite)', () => {
+    expect(
+      readAdminCredentials({
+        ADMIN_USERNAME: 'a'.repeat(20),
+        ADMIN_PASSWORD: 'un-vrai-mot-de-passe',
+      }).username,
+    ).toHaveLength(20);
+  });
+
+  it('refuse un mot de passe de 129 caractères (limite) et accepte 128', () => {
+    expect(() =>
+      readAdminCredentials({
+        ADMIN_USERNAME: 'chef',
+        ADMIN_PASSWORD: 'a'.repeat(129),
+      }),
+    ).toThrow(/128 caractères/);
+    expect(
+      readAdminCredentials({
+        ADMIN_USERNAME: 'chef',
+        ADMIN_PASSWORD: 'a'.repeat(128),
+      }).password,
+    ).toHaveLength(128);
+  });
 });

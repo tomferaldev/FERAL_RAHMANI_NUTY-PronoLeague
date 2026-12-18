@@ -50,10 +50,7 @@ describe('Seed (administrateur + matchs de démo)', () => {
       where: { homeScore: null, kickoffAt: { lt: now } },
       data: { homeScore: 4, awayScore: 4 },
     });
-    await seedAdmin(t.prisma, hasher, {
-      ...credentials,
-      password: 'autre-mot-de-passe',
-    });
+    await seedAdmin(t.prisma, hasher, credentials);
     await seedDemoMatches(t.prisma, now);
 
     await request(t.app.getHttpServer())
@@ -63,7 +60,7 @@ describe('Seed (administrateur + matchs de démo)', () => {
     expect(await t.prisma.match.count({ where: { homeScore: 4 } })).toBe(2);
   });
 
-  it('un compte existant du même pseudo devient administrateur', async () => {
+  it('un compte existant du même pseudo ET du même mot de passe devient administrateur', async () => {
     await t.prisma.user.create({
       data: {
         username: 'ancien-joueur',
@@ -78,5 +75,25 @@ describe('Seed (administrateur + matchs de démo)', () => {
       where: { username: 'ancien-joueur' },
     });
     expect(user.isAdmin).toBe(true);
+  });
+
+  it("un compte existant avec un autre mot de passe n'est PAS promu : le seed échoue et ne modifie rien", async () => {
+    const hash = await hasher.hash('mot-de-passe-du-squatteur');
+    await t.prisma.user.create({
+      data: { username: 'squatteur', passwordHash: hash },
+    });
+
+    await expect(
+      seedAdmin(t.prisma, hasher, {
+        username: 'squatteur',
+        password: 'mot-de-passe-admin',
+      }),
+    ).rejects.toThrow(/squatteur.*autre mot de passe.*ADMIN_USERNAME/);
+
+    const user = await t.prisma.user.findUniqueOrThrow({
+      where: { username: 'squatteur' },
+    });
+    expect(user.isAdmin).toBe(false);
+    expect(user.passwordHash).toBe(hash);
   });
 });
