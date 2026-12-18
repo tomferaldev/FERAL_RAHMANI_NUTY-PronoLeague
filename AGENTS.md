@@ -16,7 +16,7 @@ Parcours qui doit fonctionner de bout en bout : inscription et connexion · cré
 | API REST | NestJS 12 · TypeScript · ESM | `apps/api` |
 | Base de données | SQLite via Prisma 7 (adaptateur libSQL, aucune compilation native) | `apps/api/prisma` |
 | Tests | Vitest (unitaires) + Supertest (intégration sur l'API réelle) | `apps/api/src/**/*.spec.ts`, `apps/api/test/` |
-| Front / jeu | React 19 · Vite · Framer Motion (ajouté par l'issue #11) | `apps/web` |
+| Front / jeu | React 19 · Vite · Motion, ex-Framer Motion (paquet `motion`, ajouté par l'issue #11, voir `docs/decisions/0002-motion.md`) | `apps/web` |
 | Qualité | oxlint (`--deny-warnings`) · Prettier | racine |
 | Monorepo | npm workspaces (Node ≥ 22.12, **npm ≥ 11**) | `package.json` racine |
 
