@@ -17,7 +17,12 @@ const prisma = new PrismaClient({
 
 try {
   // Même PasswordHasher (mêmes paramètres par défaut) que l'API : le hash est vérifiable à la connexion.
-  await seedAdmin(prisma, new PasswordHasher(), credentials);
+  const outcome = await seedAdmin(prisma, new PasswordHasher(), credentials);
+  if (outcome === 'promoted') {
+    console.log(
+      `Le compte existant « ${credentials.username} » a été promu administrateur.`,
+    );
+  }
   const created = await seedDemoMatches(prisma, new Date());
   console.log(
     `Seed terminé : administrateur « ${credentials.username} » prêt, ${created} match(s) de démo créé(s).`,

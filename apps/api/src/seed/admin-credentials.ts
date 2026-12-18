@@ -1,5 +1,9 @@
-/** Même minimum que l'inscription (voir RegisterDto). */
-const MIN_PASSWORD_LENGTH = 8;
+import {
+  MAX_PASSWORD_LENGTH,
+  MIN_PASSWORD_LENGTH,
+  USERNAME_PATTERN,
+} from '../auth/dto/register.dto.js';
+
 const PLACEHOLDER_PASSWORD = 'change-me';
 
 export interface AdminCredentials {
@@ -26,6 +30,11 @@ export function readAdminCredentials(
       'ADMIN_PASSWORD est absent : ajoutez-le dans le fichier .env (voir .env.example).',
     );
   }
+  if (!USERNAME_PATTERN.test(username)) {
+    throw new Error(
+      "ADMIN_USERNAME doit faire 3 à 20 caractères parmi lettres, chiffres, _ et - (même règle que l'inscription).",
+    );
+  }
   if (password === PLACEHOLDER_PASSWORD) {
     throw new Error(
       `ADMIN_PASSWORD vaut encore « ${PLACEHOLDER_PASSWORD} » : choisissez un vrai mot de passe dans .env.`,
@@ -34,6 +43,11 @@ export function readAdminCredentials(
   if (password.length < MIN_PASSWORD_LENGTH) {
     throw new Error(
       `ADMIN_PASSWORD doit faire au moins ${MIN_PASSWORD_LENGTH} caractères.`,
+    );
+  }
+  if (password.length > MAX_PASSWORD_LENGTH) {
+    throw new Error(
+      `ADMIN_PASSWORD doit faire au plus ${MAX_PASSWORD_LENGTH} caractères.`,
     );
   }
   return { username, password };

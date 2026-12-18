@@ -3,24 +3,38 @@ import type { PrismaClient } from '../generated/prisma/client.js';
 import type { AdminCredentials } from './admin-credentials.js';
 import { buildDemoMatches } from './demo-matches.js';
 
+export type SeedAdminOutcome = 'created' | 'promoted' | 'unchanged';
+
 /**
- * Crée l'administrateur, ou promeut le compte du même pseudo. Idempotent :
- * un compte existant garde son mot de passe (le seed ne l'écrase jamais).
+ * Crée l'administrateur. Idempotent. Un compte existant du même pseudo n'est
+ * promu que si son mot de passe est CELUI de ADMIN_PASSWORD : sinon quelqu'un
+ * qui s'inscrirait sous ce pseudo avant le seed deviendrait admin. Le seed
+ * échoue alors sans rien modifier. Le mot de passe d'un compte existant n'est jamais écrasé.
  */
 export async function seedAdmin(
   prisma: PrismaClient,
   hasher: PasswordHasher,
   { username, password }: AdminCredentials,
-): Promise<void> {
-  await prisma.user.upsert({
-    where: { username },
-    update: { isAdmin: true },
-    create: {
-      username,
-      passwordHash: await hasher.hash(password),
-      isAdmin: true,
-    },
-  });
+): Promise<SeedAdminOutcome> {
+  const existing = await prisma.user.findUnique({ where: { username } });
+  if (!existing) {
+    await prisma.user.create({
+      data: {
+        username,
+        passwordHash: await hasher.hash(password),
+        isAdmin: true,
+      },
+    });
+    return 'created';
+  }
+  if (!(await hasher.verify(password, existing.passwordHash))) {
+    throw new Error(
+      `Un compte « ${username} » existe déjà avec un autre mot de passe : choisissez un autre ADMIN_USERNAME dans .env.`,
+    );
+  }
+  if (existing.isAdmin) return 'unchanged';
+  await prisma.user.update({ where: { username }, data: { isAdmin: true } });
+  return 'promoted';
 }
 
 /**
