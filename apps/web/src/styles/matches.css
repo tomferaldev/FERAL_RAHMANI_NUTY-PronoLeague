@@ -1,0 +1,179 @@
+/* Écran des matchs : cartes, sélecteurs de score, compte à rebours, cadenas. */
+.match-section {
+  margin-bottom: 2rem;
+}
+
+.match-section__title {
+  margin: 0 0 0.75rem;
+  font-size: 1.1rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.match-list {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.match-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  text-align: center;
+}
+
+.match-card--open {
+  border-color: rgb(57 255 136 / 40%);
+}
+
+.match-card--locked {
+  opacity: 0.9;
+}
+
+.match-card__teams {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.match-card__vs {
+  color: var(--accent);
+  font-size: 0.9rem;
+  text-transform: uppercase;
+}
+
+.match-card__kickoff,
+.match-card__my-prediction {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.match-card__kickoff::first-letter {
+  text-transform: uppercase;
+}
+
+.match-card__countdown {
+  margin: 0;
+  font-weight: 600;
+}
+
+.match-card__clock {
+  color: var(--neon);
+  font-variant-numeric: tabular-nums;
+}
+
+.match-card__body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.match-card__lock {
+  margin: 0;
+  padding: 0.35rem 0.9rem;
+  border-radius: var(--radius-pill);
+  background: var(--pitch-900);
+  border: 1px solid var(--border);
+  font-weight: 700;
+}
+
+.match-card__result {
+  margin: 0;
+}
+
+.match-card__final-score {
+  font-size: 1.5rem;
+  color: var(--accent);
+}
+
+.match-card__points {
+  margin: 0;
+  padding: 0.3rem 1rem;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.prediction-form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.prediction-form__scores {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.prediction-form__separator {
+  padding-bottom: 0.6rem;
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.prediction-form__status {
+  min-height: 1.75rem;
+}
+
+.prediction-form__goal {
+  margin: 0;
+  color: var(--neon);
+  font-weight: 800;
+  letter-spacing: 0.05em;
+}
+
+.stepper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.stepper__team {
+  max-width: 9rem;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
+.stepper__controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.stepper__button {
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 2px solid var(--border);
+  border-radius: 50%;
+  background: var(--pitch-900);
+  color: var(--text);
+  font: inherit;
+  font-size: 1.4rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.stepper__button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.stepper__value {
+  display: inline-flex;
+  justify-content: center;
+  min-width: 2.5rem;
+  overflow: hidden;
+  font-size: 2rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
