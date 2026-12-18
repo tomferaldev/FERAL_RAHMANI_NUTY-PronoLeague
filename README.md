@@ -1,0 +1,158 @@
+# ⚽ PronoLeague
+
+Jeu de pronostics de football entre amis. Crée une ligue, invite tes amis avec un code, pronostique le score des matchs avant le coup d'envoi, puis révèle tes résultats et grimpe au classement : score exact **+3**, bonne issue **+1**.
+
+Projet final du module **DEVE561 · Coder avec l'IA générative** (EPSI, CDA 3e année).
+Groupe : **Feral · Rahmani · Nuty**.
+
+> 🚧 **État** : le socle technique est en place (API, base, outillage de test, front). Les fonctionnalités sont développées par lots ; voir [Avancement](#avancement).
+
+## Sommaire
+- [Stack](#stack)
+- [Prérequis](#prérequis)
+- [Installation](#installation)
+- [Configuration](#configuration)
+- [Lancement](#lancement)
+- [Tests et qualité](#tests-et-qualité)
+- [Structure du dépôt](#structure-du-dépôt)
+- [Utilisation de l'IA](#utilisation-de-lia)
+- [Avancement](#avancement)
+
+## Stack
+
+| Couche | Techno |
+|---|---|
+| API REST | NestJS 12 (TypeScript) |
+| Base de données | SQLite via Prisma 7 (un simple fichier, aucun serveur à installer) |
+| Front / jeu | React 19 + Vite |
+| Tests | Vitest (unitaires) + Supertest (intégration) |
+| Qualité | oxlint, Prettier |
+
+Le choix est justifié dans [`docs/decisions/0001-stack.md`](docs/decisions/0001-stack.md).
+
+## Prérequis
+
+- **Node.js 22.12 ou plus récent** — Node **24 LTS** recommandé : https://nodejs.org
+  Vérifier : `node --version`
+- **npm** (installé avec Node). Pour *installer* le projet, la version fournie suffit.
+  Pour *ajouter une dépendance*, il faut **npm 11 ou plus** (fourni avec Node 24) : `npm --version`, sinon `npm install -g npm@11`.
+- **Git**
+
+Aucune base de données, aucun Docker, aucun outil de compilation à installer.
+
+## Installation
+
+```bash
+git clone https://github.com/tomferaldev/FERAL_RAHMANI_NUTY-PronoLeague.git
+```
+
+```bash
+cd FERAL_RAHMANI_NUTY-PronoLeague
+```
+
+```bash
+npm install
+```
+
+`npm install` installe l'API et le front (npm workspaces) et génère le client Prisma.
+
+## Configuration
+
+Copier le modèle de configuration :
+
+```bash
+cp .env.example .env
+```
+
+(sous Windows PowerShell : `Copy-Item .env.example .env`)
+
+Puis ouvrir `.env` et adapter :
+
+| Variable | Rôle | Valeur par défaut |
+|---|---|---|
+| `PORT` | port de l'API | `3000` |
+| `DATABASE_URL` | fichier SQLite (relatif à `apps/api`) | `file:./data/pronoleague.db` |
+| `AUTH_SECRET` | secret de signature des jetons, **au moins 32 caractères aléatoires** | à générer (commande ci-dessous) |
+| `ADMIN_USERNAME` / `ADMIN_PASSWORD` | compte administrateur créé à l'initialisation | `admin` / à choisir |
+
+Générer un secret :
+
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+```
+
+`.env` est ignoré par git : il ne doit **jamais** être commité.
+
+Créer la base de données :
+
+```bash
+npm run setup
+```
+
+## Lancement
+
+```bash
+npm run dev
+```
+
+- Application : **http://localhost:5173**
+- API : http://localhost:3000/api (santé : http://localhost:3000/api/health)
+
+Le front redirige automatiquement `/api` vers l'API. Arrêter avec `Ctrl+C`.
+
+## Tests et qualité
+
+```bash
+npm test
+```
+
+Lance les tests unitaires (`apps/api/src/**/*.spec.ts`) puis les tests d'intégration (`apps/api/test/**/*.e2e-spec.ts`). Les tests d'intégration démarrent la vraie API sur une base SQLite jetable, avec une **horloge fixe** : ils ne dépendent ni du jour ni de l'heure.
+
+```bash
+npm run lint
+```
+
+Doit afficher **0 erreur et 0 avertissement**.
+
+```bash
+npm run build
+```
+
+Compile l'API et le front.
+
+## Structure du dépôt
+
+```
+apps/
+  api/                  API NestJS
+    prisma/             schéma de la base + migrations
+    src/
+      clock/            horloge injectable (« maintenant »)
+      prisma/           accès base (PrismaService)
+      health/           GET /api/health
+      <fonctionnalité>/ un module par fonctionnalité (auth, leagues, matches…)
+    test/               tests d'intégration (+ support/ : app de test, horloge fixe)
+  web/                  front React (jeu)
+docs/                   spécification, modèle de données, API, décisions, audit
+AGENTS.md               règles de l'équipe et des agents IA (CLAUDE.md l'importe)
+JOURNAL.md              journal des prompts
+.claude/skills, .agents/skills   skills pour les agents IA
+```
+
+## Utilisation de l'IA
+
+- **Outils** : Claude Code, *(compléter : autres agents utilisés par chaque membre)*.
+- **Instructions** : [`AGENTS.md`](AGENTS.md), lu par tous les agents (Claude Code via `CLAUDE.md`).
+- **Skill d'équipe** : `pronoleague-regle-et-triche` (règles R1-R8, tests de triche, mutations), plus les skills officiels NestJS.
+- **Journal** : [`JOURNAL.md`](JOURNAL.md) — objectifs, prompts, verdicts, corrections.
+- **Rapport réflexif** et **vidéo de démo** : *(à ajouter dans `docs/`)*.
+
+## Avancement
+
+| Lot | Contenu | État |
+|---|---|---|
+| 0 · Socle | monorepo, Prisma + SQLite, horloge, outillage de test, front minimal | ✅ |
+| A · Auth & admin | inscription, connexion, admin, matchs, résultats, seed | ⬜ |
+| B · Matchs, pronostics & points | R1-R5, R8 | ⬜ |
+| C · Ligues & jeu | création/jonction, R6, R7, couche jeu | ⬜ |
+| Transverse | tests de triche, mutations, refactoring, rapport, vidéo | ⬜ |

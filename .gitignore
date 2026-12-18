@@ -1,0 +1,38 @@
+# Dépendances
+node_modules/
+
+# Secrets et configuration locale : seul .env.example est commité
+.env
+.env.*
+!.env.example
+
+# Bases SQLite locales et de test
+*.db
+*.db-journal
+apps/api/data/*
+!apps/api/data/.gitkeep
+apps/api/test/.tmp/
+
+# Code généré (recréé par `npm install` → prisma generate)
+apps/api/src/generated/
+
+# Builds, couverture, rapports
+dist/
+coverage/
+reports/
+.stryker-tmp/
+*.tsbuildinfo
+
+# Logs
+*.log
+npm-debug.log*
+
+# Éditeurs et systèmes
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Réglages locaux d'agents (les réglages partagés .claude/settings.json et les skills restent commités)
+.claude/settings.local.json
