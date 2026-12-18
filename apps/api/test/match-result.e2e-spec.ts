@@ -23,6 +23,8 @@ interface MatchViewBody {
   myPoints: number | null;
 }
 
+/** Instant de référence : la veille du match, aucun coup d'envoi passé. */
+const NOW = '2026-06-01T17:00:00Z';
 const KICKOFF = '2026-06-02T18:00:00Z';
 const BEFORE_KICKOFF = '2026-06-02T17:59:59.999Z';
 const AT_KICKOFF = '2026-06-02T18:00:00Z';
@@ -66,10 +68,14 @@ describe('Saisie du résultat par un administrateur (PUT /api/admin/matches/:id/
   };
 
   beforeAll(async () => {
-    t = await createTestApp('2026-06-01T17:00:00Z');
+    t = await createTestApp(NOW);
     admin = await registerUser(t, 'chef');
     await makeAdmin(t, admin.id);
     alice = await registerUser(t, 'alice');
+  });
+
+  beforeEach(() => {
+    t.clock.set(NOW);
   });
 
   afterAll(async () => {
@@ -77,7 +83,7 @@ describe('Saisie du résultat par un administrateur (PUT /api/admin/matches/:id/
   });
 
   describe('règle : pas de saisie avant le coup d envoi', () => {
-    it('409 une seconde avant le coup d envoi, et rien n est écrit en base', async () => {
+    it('409 une milliseconde avant le coup d envoi, et rien n est écrit en base', async () => {
       const matchId = await createMatch('Avant');
       t.clock.set(BEFORE_KICKOFF);
 
@@ -93,7 +99,6 @@ describe('Saisie du résultat par un administrateur (PUT /api/admin/matches/:id/
         homeScore: null,
         awayScore: null,
       });
-      t.clock.set('2026-06-01T17:00:00Z');
     });
 
     it('200 pile au coup d envoi (le match a commencé)', async () => {
@@ -103,7 +108,6 @@ describe('Saisie du résultat par un administrateur (PUT /api/admin/matches/:id/
       await putResult(matchId, { homeScore: 2, awayScore: 1 }).expect(200);
 
       expect(await scoresInDb(matchId)).toEqual({ homeScore: 2, awayScore: 1 });
-      t.clock.set('2026-06-01T17:00:00Z');
     });
 
     it('200 après le coup d envoi, avec le match renvoyé', async () => {
@@ -123,7 +127,6 @@ describe('Saisie du résultat par un administrateur (PUT /api/admin/matches/:id/
         homeScore: 2,
         awayScore: 1,
       } satisfies MatchBody);
-      t.clock.set('2026-06-01T17:00:00Z');
     });
   });
 
@@ -140,7 +143,6 @@ describe('Saisie du résultat par un administrateur (PUT /api/admin/matches/:id/
         homeScore: null,
         awayScore: null,
       });
-      t.clock.set('2026-06-01T17:00:00Z');
     });
 
     it('401 sans jeton', async () => {
@@ -151,7 +153,6 @@ describe('Saisie du résultat par un administrateur (PUT /api/admin/matches/:id/
         .put(`/api/admin/matches/${matchId}/result`)
         .send({ homeScore: 1, awayScore: 0 })
         .expect(401);
-      t.clock.set('2026-06-01T17:00:00Z');
     });
 
     it('404 pour un match inexistant', async () => {
@@ -165,7 +166,6 @@ describe('Saisie du résultat par un administrateur (PUT /api/admin/matches/:id/
       expect((response.body as { message: string }).message).toBe(
         'Match introuvable',
       );
-      t.clock.set('2026-06-01T17:00:00Z');
     });
   });
 
@@ -187,7 +187,6 @@ describe('Saisie du résultat par un administrateur (PUT /api/admin/matches/:id/
         homeScore: null,
         awayScore: null,
       });
-      t.clock.set('2026-06-01T17:00:00Z');
     });
   });
 
@@ -204,7 +203,6 @@ describe('Saisie du résultat par un administrateur (PUT /api/admin/matches/:id/
 
       expect(response.body).toMatchObject({ homeScore: 0, awayScore: 3 });
       expect(await scoresInDb(matchId)).toEqual({ homeScore: 0, awayScore: 3 });
-      t.clock.set('2026-06-01T17:00:00Z');
     });
   });
 
@@ -230,7 +228,6 @@ describe('Saisie du résultat par un administrateur (PUT /api/admin/matches/:id/
         myPrediction: { homeScore: 1, awayScore: 0 },
         myPoints: 1,
       });
-      t.clock.set('2026-06-01T17:00:00Z');
     });
   });
 });
