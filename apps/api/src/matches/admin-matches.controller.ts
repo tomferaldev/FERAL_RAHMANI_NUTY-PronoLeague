@@ -1,6 +1,14 @@
-import { Body, Controller, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Param,
+  ParseIntPipe,
+  Post,
+  Put,
+} from '@nestjs/common';
 import { AdminOnly } from '../admin/admin-only.decorator.js';
 import { CreateMatchDto } from './dto/create-match.dto.js';
+import { SetResultDto } from './dto/set-result.dto.js';
 import { MatchesService, type MatchRecord } from './matches.service.js';
 
 @AdminOnly()
@@ -11,5 +19,13 @@ export class AdminMatchesController {
   @Post()
   create(@Body() body: CreateMatchDto): Promise<MatchRecord> {
     return this.matches.create(body);
+  }
+
+  @Put(':matchId/result')
+  setResult(
+    @Param('matchId', ParseIntPipe) matchId: number,
+    @Body() body: SetResultDto,
+  ): Promise<MatchRecord> {
+    return this.matches.setResult(matchId, body);
   }
 }

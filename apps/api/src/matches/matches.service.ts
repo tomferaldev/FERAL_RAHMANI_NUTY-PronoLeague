@@ -1,13 +1,19 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { ClockService } from '../clock/clock.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { computePoints, type Score } from '../scoring/domain/scoring.js';
-import { matchStatus, type MatchStatus } from './domain/match-status.js';
+import {
+  isBeforeKickoff,
+  matchStatus,
+  type MatchStatus,
+} from './domain/match-status.js';
 import type { CreateMatchDto } from './dto/create-match.dto.js';
+import type { SetResultDto } from './dto/set-result.dto.js';
 
 /** Match tel que renvoyé à l'administrateur après création. */
 export interface MatchRecord {
@@ -54,6 +60,21 @@ export class MatchesService {
         awayTeam: input.awayTeam,
         kickoffAt: new Date(input.kickoffAt),
       },
+    });
+  }
+
+  /**
+   * Saisie (ou correction) du résultat final. Refusée tant que le coup d'envoi n'est pas atteint (409).
+   * Les points ne sont pas stockés : ils sont recalculés à la lecture.
+   */
+  async setResult(id: number, result: SetResultDto): Promise<MatchRecord> {
+    const match = await this.findByIdOrThrow(id);
+    if (isBeforeKickoff(this.clock.now(), match.kickoffAt)) {
+      throw new ConflictException("Le match n'a pas encore commencé");
+    }
+    return this.prisma.match.update({
+      where: { id },
+      data: { homeScore: result.homeScore, awayScore: result.awayScore },
     });
   }
 
