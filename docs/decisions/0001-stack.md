@@ -20,7 +20,7 @@ Le groupe veut aussi une interface **ludique** (animations, révélation des ré
 | API | **NestJS 12** (TypeScript, ESM) | Guards pour 401/403 (auth, admin, membre de ligue), `ValidationPipe` + DTO pour les 400, `whitelist` qui supprime un `userId` envoyé par un tricheur, injection de dépendances pour remplacer l'horloge dans les tests. Modules séparés par fonctionnalité → issues travaillées en parallèle. |
 | Base | **SQLite + Prisma 7** (adaptateur `@prisma/adapter-libsql`) | Aucun serveur à installer (un fichier). Schéma déclaratif + migrations versionnées. Contraintes d'unicité pour R5 et le code d'invitation. L'adaptateur libSQL est livré précompilé : pas de compilation native (contrairement à `better-sqlite3`, qui demande node-gyp, risqué sous Windows). |
 | Tests | **Vitest + Supertest** | Outils fournis par `nest new` (NestJS 12 est en ESM, Vitest est le choix par défaut). Supertest appelle l'application réelle sans ouvrir de port. |
-| Front | **React 19 + Vite** (+ Framer Motion pour les animations du jeu) | Composants réutilisables pour la couche jeu ; proxy Vite `/api` → pas de CORS. |
+| Front | **React 19 + Vite** (+ Framer Motion pour les animations du jeu, paquet `motion` : voir 0002) | Composants réutilisables pour la couche jeu ; proxy Vite `/api` → pas de CORS. |
 | Lint | **oxlint** (`--deny-warnings`) + Prettier | Outils générés par `nest new` et `create vite` : une seule configuration de lint pour les deux applications. |
 | Monorepo | **npm workspaces** | Une seule commande d'installation, de test et de lancement à la racine. |
 
