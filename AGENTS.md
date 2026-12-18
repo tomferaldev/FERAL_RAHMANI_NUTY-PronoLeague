@@ -28,7 +28,7 @@ Toute nouvelle dépendance est vérifiée sur **npmjs.com** (nom exact, éditeur
 | Commande | Effet |
 |---|---|
 | `npm install` | installe les deux applications et génère le client Prisma |
-| `npm run setup` | crée/met à jour la base SQLite (migrations). L'issue #2 y ajoutera le seed : compte admin + matchs de démo |
+| `npm run setup` | crée/met à jour la base SQLite (migrations) puis lance le seed idempotent (`npm run db:seed -w @pronoleague/api`) : compte admin (`ADMIN_USERNAME`/`ADMIN_PASSWORD` du `.env`) + 10 matchs de démo |
 | `npm run dev` | lance l'API (http://localhost:3000/api) et le front (http://localhost:5173) |
 | `npm test` | tests unitaires puis tests d'intégration de l'API |
 | `npm run lint` | oxlint sur l'API et le front : **0 erreur, 0 avertissement** |

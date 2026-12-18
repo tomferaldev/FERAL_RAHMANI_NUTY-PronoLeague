@@ -6,6 +6,8 @@ Sans jeton ou avec un jeton invalide, expiré, ou d'un compte supprimé : `401` 
 
 `AuthUser` (forme renvoyée pour un utilisateur, jamais de mot de passe ni de hash) : `{ "id": 1, "username": "alice", "isAdmin": false }`.
 
+Routes **admin** : colonne Auth « admin ». Elles portent le décorateur `@AdminOnly()` (`apps/api/src/admin/admin-only.decorator.ts`), à poser sur une route ou sur tout un controller (`@AdminOnly() @Controller('admin/matches')`). Le guard lit `isAdmin` sur l'utilisateur relu en base à chaque requête (jamais dans le jeton ni dans la requête) : `401` sans jeton valide, `403` pour un joueur. Les routes admin vivent sous `/api/admin/...`.
+
 Erreurs : `{ "statusCode": 400, "message": "…", "error": "Bad Request" }`.
 
 | Méthode | Route | Auth | Corps | Réponses | Issue |
@@ -14,6 +16,7 @@ Erreurs : `{ "statusCode": 400, "message": "…", "error": "Bad Request" }`.
 | POST | `/api/auth/register` | non | `{ "username", "password" }` : pseudo 3-20 caractères `[a-zA-Z0-9_-]`, mot de passe 8-128 caractères | 201 `{ "token", "user": AuthUser }` · 400 entrée invalide · 409 « Ce pseudo est déjà pris » | #1 |
 | POST | `/api/auth/login` | non | `{ "username", "password" }` | 200 `{ "token", "user": AuthUser }` · 400 champ manquant · 401 « Pseudo ou mot de passe incorrect » (même réponse que le pseudo existe ou non) | #1 |
 | GET | `/api/me` | oui | — | 200 `AuthUser` (relu en base à chaque requête) · 401 | #1 |
+| GET | `/api/admin/ping` | admin | — | 200 `{ "status": "ok" }` · 401 · 403 « Cette action est réservée aux administrateurs » | #2 |
 | POST | `/api/leagues` | oui | `{ "name" }` : 1-40 caractères après suppression des espaces autour | 201 `{ "id", "name", "inviteCode", "ownerId", "createdAt" }` (le créateur est propriétaire et membre ; code de 6 caractères parmi `ABCDEFGHJKMNPQRSTUVWXYZ23456789`, unique) · 400 · 401 | #7 |
 | POST | `/api/leagues/join` | oui | `{ "inviteCode" }` (insensible à la casse et aux espaces autour) | 200 ligue `{ "id", "name", "inviteCode", "ownerId", "createdAt" }` (idempotent : déjà membre = 200, pas de doublon) · 400 · 401 · 404 « Aucune ligue ne correspond à ce code d'invitation » | #7 |
 | GET | `/api/leagues` | oui | — | 200 mes ligues : liste de `{ …ligue, "memberCount" }` · 401 | #7 |
