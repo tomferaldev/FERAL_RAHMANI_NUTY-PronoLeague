@@ -37,8 +37,6 @@ Codes par route (✓ = code possible ; `200`/`201` = succès) :
 
 Toute route inconnue répond `404` `"Route introuvable"` ; toute route peut répondre `500` (erreur inattendue).
 
-
-
 | Méthode | Route | Auth | Corps | Réponses | Issue |
 |---|---|---|---|---|---|
 | GET | `/api/health` | non | — | 200 `{ "status": "ok" }` | socle |
@@ -55,7 +53,7 @@ Toute route inconnue répond `404` `"Route introuvable"` ; toute route peut rép
 | GET | `/api/matches` | oui | — | 200 tableau trié par `kickoffAt` puis `id` de `{ "id", "homeTeam", "awayTeam", "kickoffAt", "status": "upcoming" \| "locked" \| "finished", "result": { "homeScore", "awayScore" } \| null, "myPrediction": { "homeScore", "awayScore" } \| null, "myPoints": nombre \| null }` (seul le pronostic du joueur connecté est renvoyé, R7 ; `myPoints` seulement si le match est terminé et pronostiqué) · 401 | #4 |
 | GET | `/api/matches/:id` | oui | — | 200 même forme qu'un élément de la liste · 400 identifiant invalide · 401 · 404 « Match introuvable » | #4 |
 | PUT | `/api/matches/:matchId/prediction` | oui | `{ "homeScore", "awayScore" }` : entiers de 0 à 99 (pas de conversion : `"2"`, `1.5`, `-1`, `null` ou champ manquant → 400) ; tout autre champ (`userId`, `id`, `matchId`…) est ignoré, le joueur est celui du jeton | 200 (création comme modification) la vue du match pour le joueur, même forme que `GET /api/matches/:id`, avec `myPrediction` à jour · 400 entrée ou identifiant invalide · 401 · 403 « Le coup d'envoi est passé : les pronostics sont fermés » (à partir de l'instant exact du coup d'envoi, R4 ; rien n'est écrit) · 404 « Match introuvable ». Un seul pronostic par joueur et par match (R5) : un nouvel envoi remplace le précédent | #5 |
-| PUT | `/api/admin/matches/:id/result` | admin | `{ "homeScore", "awayScore" }` : entiers de 0 à 99 (un nombre sous forme de chaîne est refusé) ; saisie ou correction, réservée après le coup d'envoi | 200 le match `{ "id", "homeTeam", "awayTeam", "kickoffAt", "homeScore", "awayScore" }` · 400 score négatif, non entier, trop grand ou champ manquant · 401 · 403 · 404 « Match introuvable » · 409 « Le match n'a pas encore commencé » (rien n'est écrit) | #6 |
+| PUT | `/api/admin/matches/:matchId/result` | admin | `{ "homeScore", "awayScore" }` : entiers de 0 à 99 (un nombre sous forme de chaîne est refusé) ; saisie ou correction, réservée après le coup d'envoi | 200 le match `{ "id", "homeTeam", "awayTeam", "kickoffAt", "homeScore", "awayScore" }` · 400 score négatif, non entier, trop grand ou champ manquant · 401 · 403 · 404 « Match introuvable » · 409 « Le match n'a pas encore commencé » (rien n'est écrit) | #6 |
 | GET | `/api/leagues/:id/matches/:matchId/predictions` | oui | — | 200 `{ "matchId", "revealed": booléen, "result": { "homeScore", "awayScore" } \| null, "predictions": [{ "userId", "username", "homeScore", "awayScore", "points": nombre \| null }] }` triés par `userId`. **Avant** le coup d'envoi (instant strictement antérieur, UTC) : `revealed: false` et seul le pronostic du demandeur (liste vide s'il n'a pas pronostiqué), filtré dans la requête en base. **À partir** du coup d'envoi : `revealed: true` et les pronostics de tous les membres de la ligue (jamais ceux des non-membres) ; `points` (3/1/0) seulement si le résultat est saisi, sinon `null` · 400 identifiant invalide · 401 · 403 non-membre · 404 ligue ou match inexistant | #9 |
 
 *Chaque PR qui crée une route l'ajoute ici.*
