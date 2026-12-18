@@ -34,6 +34,7 @@ export function CreateMatchForm({ onCreated }: CreateMatchFormProps) {
   const [awayTeam, setAwayTeam] = useState('');
   const [localKickoff, setLocalKickoff] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -45,11 +46,13 @@ export function CreateMatchForm({ onCreated }: CreateMatchFormProps) {
     }
     setSending(true);
     setError(null);
+    setSuccess(null);
     try {
-      await createMatch({ homeTeam, awayTeam, kickoffAt });
+      const created = await createMatch({ homeTeam, awayTeam, kickoffAt });
       setHomeTeam('');
       setAwayTeam('');
       setLocalKickoff('');
+      setSuccess(`Match créé : ${created.homeTeam} – ${created.awayTeam}.`);
       onCreated();
     } catch (caught) {
       setError(
@@ -98,6 +101,9 @@ export function CreateMatchForm({ onCreated }: CreateMatchFormProps) {
             onChange={(event) => setLocalKickoff(event.target.value)}
           />
           <ErrorMessage id={errorId} message={error} />
+          <div role="status">
+            {success && <p className="field__hint">{success}</p>}
+          </div>
           <Button type="submit" busy={sending}>
             {sending ? 'Création…' : 'Créer le match'}
           </Button>

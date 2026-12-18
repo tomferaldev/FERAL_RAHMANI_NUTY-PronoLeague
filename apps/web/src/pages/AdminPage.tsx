@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useId, useState } from 'react';
-import { fetchAdminMatches } from '../api/admin';
-import type { AdminMatch, MatchStatus } from '../api/admin';
 import { ApiError } from '../api/client';
+import { fetchMatches } from '../api/matches';
+import type { MatchStatus, MatchView } from '../api/matches';
+import { Button } from '../components/Button';
 import { Card } from '../components/Card';
 import { CreateMatchForm } from '../components/admin/CreateMatchForm';
 import { MatchResultForm } from '../components/admin/MatchResultForm';
 import { ErrorMessage } from '../components/ErrorMessage';
+import { formatKickoff, formatScore } from '../components/match/format';
+import '../styles/admin.css';
 
 const STATUS_LABELS: Record<MatchStatus, string> = {
   upcoming: 'À venir',
@@ -14,22 +17,13 @@ const STATUS_LABELS: Record<MatchStatus, string> = {
 };
 const LOAD_ERROR_MESSAGE = 'Impossible de charger la liste des matchs.';
 
-function formatKickoff(kickoffAt: string): string {
-  return new Date(kickoffAt).toLocaleString('fr-FR', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  });
-}
-
-function describeMatch(match: AdminMatch): string {
-  const scoreText = match.result
-    ? ` · ${match.result.homeScore} – ${match.result.awayScore}`
-    : '';
+function describeMatch(match: MatchView): string {
+  const scoreText = match.result ? ` · ${formatScore(match.result)}` : '';
   return `${formatKickoff(match.kickoffAt)} · ${STATUS_LABELS[match.status]}${scoreText}`;
 }
 
 interface MatchItemProps {
-  match: AdminMatch;
+  match: MatchView;
   onSaved: () => void;
 }
 
@@ -49,9 +43,9 @@ function MatchItem({ match, onSaved }: MatchItemProps) {
 
 export function AdminPage() {
   const listTitleId = useId();
-  const [matches, setMatches] = useState<AdminMatch[] | null>(null);
+  const [matches, setMatches] = useState<MatchView[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
-  // Incrémenté pour recharger la liste (après une création ou une saisie de résultat).
+  // Incrémenté pour recharger la liste (création, saisie, « Actualiser », « Réessayer »).
   const [revision, setRevision] = useState(0);
   const reloadMatches = useCallback(
     () => setRevision((count) => count + 1),
@@ -62,7 +56,7 @@ export function AdminPage() {
     let ignored = false;
     async function load() {
       try {
-        const loaded = await fetchAdminMatches();
+        const loaded = await fetchMatches();
         if (ignored) return;
         setMatches(loaded);
         setLoadError(null);
@@ -87,12 +81,22 @@ export function AdminPage() {
       </h1>
       <CreateMatchForm onCreated={reloadMatches} />
       <section aria-labelledby={listTitleId}>
-        <h2 id={listTitleId}>Matchs et résultats</h2>
-        <ErrorMessage message={loadError} />
+        <div className="admin__list-header">
+          <h2 id={listTitleId}>Matchs et résultats</h2>
+          <Button variant="ghost" onClick={reloadMatches}>
+            Actualiser
+          </Button>
+        </div>
+        {loadError && (
+          <Card>
+            <ErrorMessage message={loadError} />
+            <Button onClick={reloadMatches}>Réessayer</Button>
+          </Card>
+        )}
         {matches === null && !loadError && <p role="status">Chargement…</p>}
         {matches?.length === 0 && <p>Aucun match pour le moment.</p>}
         {matches && matches.length > 0 && (
-          <ul>
+          <ul className="match-list">
             {matches.map((match) => (
               <MatchItem key={match.id} match={match} onSaved={reloadMatches} />
             ))}

@@ -1,8 +1,8 @@
 import { useId, useState } from 'react';
 import type { FormEvent } from 'react';
 import { saveMatchResult } from '../../api/admin';
-import type { AdminMatch } from '../../api/admin';
 import { ApiError } from '../../api/client';
+import type { MatchView } from '../../api/matches';
 import { Button } from '../Button';
 import { ErrorMessage } from '../ErrorMessage';
 import { Field } from '../Field';
@@ -12,10 +12,11 @@ const SCORE_MAX = 99;
 const SCORE_HINT = 'Nombre entier de 0 à 99.';
 const NOT_STARTED_MESSAGE =
   "Le match n'a pas encore commencé : le résultat se saisit après le coup d'envoi.";
+const SAVED_MESSAGE = 'Résultat enregistré.';
 const UNEXPECTED_ERROR_MESSAGE = 'Une erreur inattendue est survenue.';
 
 interface MatchResultFormProps {
-  match: AdminMatch;
+  match: MatchView;
   /** Appelé après un enregistrement réussi : la liste des matchs doit être rechargée. */
   onSaved: () => void;
 }
@@ -30,6 +31,7 @@ export function MatchResultForm({ match, onSaved }: MatchResultFormProps) {
     match.result ? String(match.result.awayScore) : '',
   );
   const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
 
   if (match.status === 'upcoming') {
@@ -40,11 +42,13 @@ export function MatchResultForm({ match, onSaved }: MatchResultFormProps) {
     event.preventDefault();
     setSending(true);
     setError(null);
+    setSuccess(null);
     try {
       await saveMatchResult(match.id, {
         homeScore: Number(homeScore),
         awayScore: Number(awayScore),
       });
+      setSuccess(SAVED_MESSAGE);
       onSaved();
     } catch (caught) {
       setError(
@@ -83,6 +87,9 @@ export function MatchResultForm({ match, onSaved }: MatchResultFormProps) {
         onChange={(event) => setAwayScore(event.target.value)}
       />
       <ErrorMessage id={errorId} message={error} />
+      <div role="status">
+        {success && <p className="field__hint">{success}</p>}
+      </div>
       <Button type="submit" busy={sending}>
         {sending
           ? 'Enregistrement…'

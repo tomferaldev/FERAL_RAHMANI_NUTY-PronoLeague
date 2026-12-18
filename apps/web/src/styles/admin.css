@@ -1,0 +1,9 @@
+/* Espace administrateur : en-tête de la liste des matchs (titre et bouton « Actualiser »). */
+.admin__list-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
