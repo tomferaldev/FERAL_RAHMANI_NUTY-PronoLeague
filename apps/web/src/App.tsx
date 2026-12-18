@@ -1,31 +1,60 @@
-import { useEffect, useState } from 'react';
-import { apiFetch } from './api/client';
+import { useState } from 'react';
+import { useAuth } from './auth/AuthContext';
+import { Button } from './components/Button';
+import { Card } from './components/Card';
+import { Navbar } from './components/Navbar';
+import type { PageId } from './components/Navbar';
+import { AdminPage } from './pages/AdminPage';
+import { AuthPage } from './pages/AuthPage';
+import { LeaguesPage } from './pages/LeaguesPage';
+import { MatchesPage } from './pages/MatchesPage';
+import { ProfilePage } from './pages/ProfilePage';
 
-type ApiState = 'checking' | 'ok' | 'down';
+/** Pages de l'application connectée : les issues suivantes remplissent ces composants. */
+const PAGE_COMPONENTS: Record<PageId, () => React.JSX.Element> = {
+  matches: MatchesPage,
+  leagues: LeaguesPage,
+  profile: ProfilePage,
+  admin: AdminPage,
+};
 
-/**
- * Écran d'accueil provisoire du socle : vérifie que le front joint l'API.
- * Le lot « Front & jeu » le remplacera par l'application (connexion, matchs, ligues…).
- */
 export default function App() {
-  const [apiState, setApiState] = useState<ApiState>('checking');
+  const { status, user, retry } = useAuth();
+  const [page, setPage] = useState<PageId>('matches');
 
-  useEffect(() => {
-    apiFetch<{ status: string }>('/health')
-      .then(() => setApiState('ok'))
-      .catch(() => setApiState('down'));
-  }, []);
+  if (status === 'loading') {
+    return (
+      <main className="center-screen">
+        <p role="status">Chargement…</p>
+      </main>
+    );
+  }
 
+  if (status === 'unreachable') {
+    return (
+      <main className="center-screen">
+        <Card className="auth__card">
+          <h1>API injoignable</h1>
+          <p>
+            Le serveur ne répond pas. Lance « npm run dev » à la racine du
+            projet.
+          </p>
+          <Button onClick={retry}>Réessayer</Button>
+        </Card>
+      </main>
+    );
+  }
+
+  if (status === 'anonymous' || !user) return <AuthPage />;
+
+  const currentPage = page === 'admin' && !user.isAdmin ? 'matches' : page;
+  const Page = PAGE_COMPONENTS[currentPage];
   return (
-    <main className="home">
-      <h1>⚽ PronoLeague</h1>
-      <p>Pronostique, défie tes amis, grimpe au classement.</p>
-      <p className={`api-status api-status--${apiState}`}>
-        {apiState === 'checking' && 'Connexion à l’API…'}
-        {apiState === 'ok' && 'API connectée ✅'}
-        {apiState === 'down' &&
-          'API injoignable ❌ — lance « npm run dev » à la racine'}
-      </p>
-    </main>
+    <>
+      <Navbar current={currentPage} onNavigate={setPage} />
+      <main className="content">
+        <Page />
+      </main>
+    </>
   );
 }
