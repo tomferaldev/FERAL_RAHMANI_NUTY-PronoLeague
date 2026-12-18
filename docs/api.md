@@ -17,5 +17,9 @@ Erreurs : `{ "statusCode": 400, "message": "…", "error": "Bad Request" }`.
 | POST | `/api/auth/login` | non | `{ "username", "password" }` | 200 `{ "token", "user": AuthUser }` · 400 champ manquant · 401 « Pseudo ou mot de passe incorrect » (même réponse que le pseudo existe ou non) | #1 |
 | GET | `/api/me` | oui | — | 200 `AuthUser` (relu en base à chaque requête) · 401 | #1 |
 | GET | `/api/admin/ping` | admin | — | 200 `{ "status": "ok" }` · 401 · 403 « Cette action est réservée aux administrateurs » | #2 |
+| POST | `/api/leagues` | oui | `{ "name" }` : 1-40 caractères après suppression des espaces autour | 201 `{ "id", "name", "inviteCode", "ownerId", "createdAt" }` (le créateur est propriétaire et membre ; code de 6 caractères parmi `ABCDEFGHJKMNPQRSTUVWXYZ23456789`, unique) · 400 · 401 | #7 |
+| POST | `/api/leagues/join` | oui | `{ "inviteCode" }` (insensible à la casse et aux espaces autour) | 200 ligue `{ "id", "name", "inviteCode", "ownerId", "createdAt" }` (idempotent : déjà membre = 200, pas de doublon) · 400 · 401 · 404 « Aucune ligue ne correspond à ce code d'invitation » | #7 |
+| GET | `/api/leagues` | oui | — | 200 mes ligues : liste de `{ …ligue, "memberCount" }` · 401 | #7 |
+| GET | `/api/leagues/:id` | oui | — | 200 `{ …ligue, "members": [{ "id", "username" }] }` · 400 id non numérique · 401 · 403 non-membre · 404 ligue inexistante | #7 |
 
 *Chaque PR qui crée une route l'ajoute ici.*
