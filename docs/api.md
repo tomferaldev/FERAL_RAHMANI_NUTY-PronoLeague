@@ -21,5 +21,8 @@ Erreurs : `{ "statusCode": 400, "message": "…", "error": "Bad Request" }`.
 | POST | `/api/leagues/join` | oui | `{ "inviteCode" }` (insensible à la casse et aux espaces autour) | 200 ligue `{ "id", "name", "inviteCode", "ownerId", "createdAt" }` (idempotent : déjà membre = 200, pas de doublon) · 400 · 401 · 404 « Aucune ligue ne correspond à ce code d'invitation » | #7 |
 | GET | `/api/leagues` | oui | — | 200 mes ligues : liste de `{ …ligue, "memberCount" }` · 401 | #7 |
 | GET | `/api/leagues/:id` | oui | — | 200 `{ …ligue, "members": [{ "id", "username" }] }` · 400 id non numérique · 401 · 403 non-membre · 404 ligue inexistante | #7 |
+| POST | `/api/admin/matches` | admin | `{ "homeTeam", "awayTeam", "kickoffAt" }` : équipes 1-40 caractères (espaces autour retirés, différentes sans tenir compte de la casse) ; `kickoffAt` ISO 8601 avec fuseau explicite (`Z` ou `±hh:mm`), stocké en UTC | 201 `{ "id", "homeTeam", "awayTeam", "kickoffAt", "homeScore": null, "awayScore": null }` · 400 (date sans fuseau ou invalide, équipes vides, trop longues ou identiques) · 401 · 403 | #4 |
+| GET | `/api/matches` | oui | — | 200 tableau trié par `kickoffAt` puis `id` de `{ "id", "homeTeam", "awayTeam", "kickoffAt", "status": "upcoming" \| "locked" \| "finished", "result": { "homeScore", "awayScore" } \| null, "myPrediction": { "homeScore", "awayScore" } \| null, "myPoints": nombre \| null }` (seul le pronostic du joueur connecté est renvoyé, R7 ; `myPoints` seulement si le match est terminé et pronostiqué) · 401 | #4 |
+| GET | `/api/matches/:id` | oui | — | 200 même forme qu'un élément de la liste · 400 id non numérique · 401 · 404 « Match introuvable » | #4 |
 
 *Chaque PR qui crée une route l'ajoute ici.*
