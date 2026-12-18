@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { resolve } from 'node:path';
 import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
+import { PasswordHasher } from '@nestjs/authentication';
 import { ClockService } from '../../src/clock/clock.service.js';
 import { configureApp } from '../../src/app.setup.js';
 import { PrismaService } from '../../src/prisma/prisma.service.js';
@@ -33,6 +34,8 @@ export async function createTestApp(
   const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
     .overrideProvider(ClockService)
     .useValue(clock)
+    .overrideProvider(PasswordHasher) // hash scrypt moins coûteux : tests rapides
+    .useValue(new PasswordHasher({ logN: 10 }))
     .compile();
 
   const app = configureApp(moduleRef.createNestApplication());
