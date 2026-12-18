@@ -110,6 +110,15 @@ Dépendances dans un seul sens : controller → service → (domaine, Prisma). L
 
 Un module NestJS par fonctionnalité : `apps/api/src/<fonctionnalité>/` contient `<f>.module.ts`, `<f>.controller.ts`, `<f>.service.ts`, `dto/`, `domain/` et les `*.spec.ts` à côté du code. Le module est ajouté aux `imports` de `app.module.ts`.
 
+Structure du front (`apps/web/src/`) :
+- `api/client.ts` : **seul** point d'accès à l'API (jeton, en-têtes, erreurs, 401).
+- `auth/` : session (`AuthProvider`, hook `useAuth()` → `{ status, user, login, register, logout, retry }`).
+- `components/` : UI réutilisable (`Button`, `Card`, `Field`, `ErrorMessage`, `Navbar`, `PlaceholderPage`).
+- `pages/` : un écran par onglet (`MatchesPage`, `LeaguesPage`, `ProfilePage`, `AdminPage`) + `AuthPage`.
+- `styles/theme.css` : variables du thème (couleurs, rayons, ombres), `ui.css` et `layout.css` : styles des composants et de la mise en page.
+
+**Réutiliser ces composants et ces variables CSS plutôt que d'en recréer** ; un nouveau composant partagé va dans `components/`.
+
 Codes HTTP cohérents : `400` entrée invalide (score négatif ou non entier, champ manquant) · `401` non authentifié · `403` authentifié mais interdit (non-membre, non-admin, coup d'envoi passé) · `404` ressource inexistante · `409` conflit (pseudo déjà pris). Messages d'erreur clairs, en français.
 
 ## Qualité du code (pas de code spaghetti)

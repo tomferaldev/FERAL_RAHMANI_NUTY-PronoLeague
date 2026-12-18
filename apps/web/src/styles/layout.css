@@ -1,0 +1,136 @@
+/* Mise en page : écran d'authentification, barre de navigation, pages. */
+.center-screen,
+.auth {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 1.5rem 1rem;
+  text-align: center;
+}
+
+.auth__title {
+  font-size: clamp(2rem, 8vw, 3rem);
+}
+
+.auth__tagline {
+  margin: 0 0 1.5rem;
+  color: var(--text-muted);
+}
+
+.auth__card {
+  width: 100%;
+  max-width: 24rem;
+  text-align: left;
+}
+
+.tabs {
+  display: flex;
+  gap: 0.25rem;
+  margin-bottom: 1.25rem;
+  padding: 0.25rem;
+  border-radius: var(--radius-pill);
+  background: var(--pitch-900);
+}
+
+.tabs__tab {
+  flex: 1;
+  min-height: 2.5rem;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tabs__tab[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.auth__form .btn {
+  width: 100%;
+}
+
+.navbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.6rem 1rem;
+  background: var(--surface-strong);
+  border-bottom: 1px solid var(--border);
+}
+
+.navbar__brand {
+  font-weight: 800;
+}
+
+.navbar__links {
+  display: flex;
+  gap: 0.25rem;
+  order: 3;
+  width: 100%;
+  overflow-x: auto;
+}
+
+.navbar__link {
+  min-height: 2.5rem;
+  padding: 0.4rem 0.9rem;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.navbar__link[aria-current='page'] {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.navbar__user {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.navbar__username {
+  font-weight: 700;
+  color: var(--neon);
+}
+
+.content {
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+}
+
+.placeholder {
+  color: var(--text-muted);
+}
+
+@media (min-width: 40rem) {
+  .navbar__links {
+    order: 0;
+    width: auto;
+  }
+}
+
+.placeholder > :first-child {
+  margin-top: 0;
+}
+
+.placeholder > :last-child {
+  margin-bottom: 0;
+}
+
+.content:focus {
+  outline: none;
+}

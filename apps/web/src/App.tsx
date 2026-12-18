@@ -1,31 +1,96 @@
-import { useEffect, useState } from 'react';
-import { apiFetch } from './api/client';
+import { useEffect, useRef, useState } from 'react';
+import { useAuth } from './auth/AuthContext';
+import { Button } from './components/Button';
+import { Card } from './components/Card';
+import { Navbar } from './components/Navbar';
+import type { PageId } from './components/Navbar';
+import { AdminPage } from './pages/AdminPage';
+import { AuthPage } from './pages/AuthPage';
+import { LeaguesPage } from './pages/LeaguesPage';
+import { MatchesPage } from './pages/MatchesPage';
+import { ProfilePage } from './pages/ProfilePage';
 
-type ApiState = 'checking' | 'ok' | 'down';
+/** Pages de l'application connectée : les issues suivantes remplissent ces composants. */
+const PAGE_COMPONENTS: Record<PageId, () => React.JSX.Element> = {
+  matches: MatchesPage,
+  leagues: LeaguesPage,
+  profile: ProfilePage,
+  admin: AdminPage,
+};
+
+const PAGE_TITLES: Record<PageId, string> = {
+  matches: 'Matchs',
+  leagues: 'Ligues',
+  profile: 'Profil',
+  admin: 'Administration',
+};
+
+const APP_NAME = 'PronoLeague';
+const DEFAULT_PAGE: PageId = 'matches';
 
 /**
- * Écran d'accueil provisoire du socle : vérifie que le front joint l'API.
- * Le lot « Front & jeu » le remplacera par l'application (connexion, matchs, ligues…).
+ * Application connectée. Démontée à la déconnexion : la page courante repart donc
+ * de `matches` pour le compte suivant, sans effet de bord.
  */
-export default function App() {
-  const [apiState, setApiState] = useState<ApiState>('checking');
+function AuthenticatedApp({ isAdmin }: { isAdmin: boolean }) {
+  const [page, setPage] = useState<PageId>(DEFAULT_PAGE);
+  const mainRef = useRef<HTMLElement>(null);
+  const isFirstRender = useRef(true);
+  const currentPage = page === 'admin' && !isAdmin ? DEFAULT_PAGE : page;
+  const Page = PAGE_COMPONENTS[currentPage];
 
   useEffect(() => {
-    apiFetch<{ status: string }>('/health')
-      .then(() => setApiState('ok'))
-      .catch(() => setApiState('down'));
-  }, []);
+    document.title = `${PAGE_TITLES[currentPage]} · ${APP_NAME}`;
+    return () => {
+      document.title = APP_NAME;
+    };
+  }, [currentPage]);
+
+  // Focus sur le contenu à chaque changement de page (pas au premier affichage).
+  useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
+    mainRef.current?.focus();
+  }, [currentPage]);
 
   return (
-    <main className="home">
-      <h1>⚽ PronoLeague</h1>
-      <p>Pronostique, défie tes amis, grimpe au classement.</p>
-      <p className={`api-status api-status--${apiState}`}>
-        {apiState === 'checking' && 'Connexion à l’API…'}
-        {apiState === 'ok' && 'API connectée ✅'}
-        {apiState === 'down' &&
-          'API injoignable ❌ — lance « npm run dev » à la racine'}
-      </p>
-    </main>
+    <>
+      <Navbar current={currentPage} onNavigate={setPage} />
+      <main className="content" ref={mainRef} tabIndex={-1}>
+        <Page />
+      </main>
+    </>
   );
+}
+
+export default function App() {
+  const { status, user, retry } = useAuth();
+
+  if (status === 'loading') {
+    return (
+      <main className="center-screen">
+        <p role="status">Chargement…</p>
+      </main>
+    );
+  }
+
+  if (status === 'unreachable') {
+    return (
+      <main className="center-screen">
+        <Card className="auth__card">
+          <h1>API injoignable</h1>
+          <p>
+            Le serveur ne répond pas (ou a rencontré une erreur). Lance « npm
+            run dev » à la racine du projet.
+          </p>
+          <Button onClick={retry}>Réessayer</Button>
+        </Card>
+      </main>
+    );
+  }
+
+  if (status === 'anonymous' || !user) return <AuthPage />;
+  return <AuthenticatedApp isAdmin={user.isAdmin} />;
 }

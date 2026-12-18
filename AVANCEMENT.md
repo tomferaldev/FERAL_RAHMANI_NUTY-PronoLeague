@@ -18,6 +18,7 @@ Suivi global des étapes : [issues GitHub](https://github.com/tomferaldev/FERAL_
 | 2026-12-18 | Rôle administrateur (`@AdminOnly()`, `GET /api/admin/ping`, 403 pour un non-admin) et seed idempotent (admin depuis `.env` + 10 matchs de démo fictifs) branché dans `npm run setup` | #2 | à venir | Claude Code (sous-agent Sonnet) |
 | 2026-12-18 | Ligues : création avec code d'invitation unique (6 caractères sans ambiguïté, nouvelle tentative sur collision), rejoindre par code (idempotent), mes ligues, détail réservé aux membres, garde `assertMember` réutilisable | #7 | à venir | Claude Code (sous-agent Sonnet) |
 | 2026-12-18 | Matchs : création par un administrateur (date avec fuseau obligatoire), liste et détail avec statut (`upcoming`/`locked`/`finished`), pronostic du joueur et points ; `isBeforeKickoff`, `matchStatus` et `MatchesService.findByIdOrThrow` réutilisables | #4 | à venir | Claude Code (sous-agent Sonnet : tests d'abord pour le domaine, puis implémentation) |
+| 2026-12-18 | Front : inscription / connexion, jeton en localStorage géré par `api/client.ts`, `useAuth()`, retour à la connexion sur 401, navigation Matchs · Ligues · Profil · Admin (si admin), composants et thème « jeu » réutilisables | #10 | à venir | Claude Code (sous-agent Sonnet) |
 
 ## Rahmani
 
