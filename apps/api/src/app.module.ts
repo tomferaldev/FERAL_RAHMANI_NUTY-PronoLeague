@@ -5,6 +5,7 @@ import { ClockModule } from './clock/clock.module.js';
 import { HealthModule } from './health/health.module.js';
 import { LeaguesModule } from './leagues/leagues.module.js';
 import { MatchesModule } from './matches/matches.module.js';
+import { PredictionsModule } from './predictions/predictions.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 
 /**
@@ -20,6 +21,7 @@ import { PrismaModule } from './prisma/prisma.module.js';
     HealthModule,
     LeaguesModule,
     MatchesModule,
+    PredictionsModule,
   ],
 })
 export class AppModule {}
