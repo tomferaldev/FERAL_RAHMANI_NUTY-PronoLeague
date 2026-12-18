@@ -87,3 +87,18 @@
   border: 1px solid #c25252;
   color: var(--danger-text);
 }
+
+/* Mouvement réduit : plus de transition ni d'animation CSS (les animations de motion sont coupées par MotionConfig). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+
+  .btn:hover:not(:disabled) {
+    transform: none;
+  }
+}

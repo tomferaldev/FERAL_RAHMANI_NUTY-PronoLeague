@@ -1,0 +1,230 @@
+/* Écran des ligues : formulaires, code d'invitation, podium, classement, pronostics. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.league-forms {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.league-section {
+  margin-top: 2rem;
+}
+
+.league-row,
+.league-match__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.league-match {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.league-match__teams {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.league-created {
+  margin-top: 1rem;
+}
+
+.invite-code {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.75rem;
+}
+
+.invite-code__label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-weight: 600;
+}
+
+.invite-code__value {
+  width: 11rem;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.75rem;
+  border: 2px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: var(--pitch-900);
+  color: var(--accent);
+  font: inherit;
+  font-size: 1.4rem;
+  font-weight: 800;
+  letter-spacing: 0.25em;
+  text-align: center;
+}
+
+.invite-code__message {
+  flex-basis: 100%;
+  color: var(--neon);
+}
+
+.invite-code__message:empty {
+  display: none;
+}
+
+.podium {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 0.75rem;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.podium__step {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  max-width: 10rem;
+  gap: 0.15rem;
+  text-align: center;
+}
+
+.podium__slot--1 {
+  order: 2;
+}
+
+.podium__slot--2 {
+  order: 1;
+}
+
+.podium__slot--3 {
+  order: 3;
+}
+
+.podium__medal {
+  font-size: 2rem;
+}
+
+.podium__name {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.podium__points {
+  color: var(--accent);
+  font-weight: 800;
+}
+
+.podium__exact {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.podium__block {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin-top: 0.4rem;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  background: var(--surface-strong);
+  border: 1px solid var(--border);
+  font-size: 1.6rem;
+  font-weight: 800;
+}
+
+.podium__step--1 .podium__block {
+  height: 7rem;
+  border-color: var(--accent);
+}
+
+.podium__step--2 .podium__block {
+  height: 5rem;
+}
+
+.podium__step--3 .podium__block {
+  height: 3.5rem;
+}
+
+.podium__step.is-me .podium__name,
+.podium__step.is-me .podium__block {
+  color: var(--neon);
+  border-color: var(--neon);
+}
+
+.podium__me {
+  font-weight: 400;
+}
+
+.standings-list,
+.predictions__list {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.standings-list__row {
+  display: grid;
+  grid-template-columns: 2.5rem 1fr auto auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.9rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.standings-list__rank {
+  font-weight: 800;
+  color: var(--text-muted);
+}
+
+.standings-list__points {
+  font-weight: 800;
+  color: var(--accent);
+}
+
+.standings-list__exact {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.standings-list__row.is-me,
+.predictions__list li.is-me {
+  border-color: var(--neon);
+  box-shadow: var(--shadow-glow);
+}
+
+.predictions__list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.predictions__hidden {
+  margin: 0 0 0.5rem;
+  color: var(--text-muted);
+}
+
+.predictions__points {
+  color: var(--neon);
+  font-weight: 700;
+}
