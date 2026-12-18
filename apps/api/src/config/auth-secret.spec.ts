@@ -11,7 +11,9 @@ describe('readAuthSecret', () => {
   });
 
   it('refuse un secret vide', () => {
-    expect(() => readAuthSecret({ AUTH_SECRET: '' })).toThrow(/AUTH_SECRET est absent/);
+    expect(() => readAuthSecret({ AUTH_SECRET: '' })).toThrow(
+      /AUTH_SECRET est absent/,
+    );
   });
 
   it('refuse un secret de 31 octets (limite)', () => {
@@ -20,7 +22,7 @@ describe('readAuthSecret', () => {
     );
   });
 
-  it("compte les octets et non les caractères (é = 2 octets : 16 « é » = 32 octets)", () => {
+  it('compte les octets et non les caractères (é = 2 octets : 16 « é » = 32 octets)', () => {
     const secret = 'é'.repeat(16);
     expect(readAuthSecret({ AUTH_SECRET: secret })).toBe(secret);
   });

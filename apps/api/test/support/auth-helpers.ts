@@ -19,11 +19,17 @@ export async function registerUser(
     .post('/api/auth/register')
     .send({ username, password })
     .expect(201);
-  const body = response.body as { token: string; user: { id: number; username: string } };
+  const body = response.body as {
+    token: string;
+    user: { id: number; username: string };
+  };
   return { id: body.user.id, username: body.user.username, token: body.token };
 }
 
 /** Donne le rôle administrateur à un joueur, directement en base (pas de route publique pour ça). */
 export async function makeAdmin(t: TestApp, userId: number): Promise<void> {
-  await t.prisma.user.update({ where: { id: userId }, data: { isAdmin: true } });
+  await t.prisma.user.update({
+    where: { id: userId },
+    data: { isAdmin: true },
+  });
 }

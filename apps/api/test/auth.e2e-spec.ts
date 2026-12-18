@@ -1,5 +1,9 @@
 import request from 'supertest';
-import { DEFAULT_TEST_PASSWORD, makeAdmin, registerUser } from './support/auth-helpers.js';
+import {
+  DEFAULT_TEST_PASSWORD,
+  makeAdmin,
+  registerUser,
+} from './support/auth-helpers.js';
 import { createTestApp, TestApp } from './support/test-app.js';
 
 const INVALID_CREDENTIALS = 'Pseudo ou mot de passe incorrect';
@@ -17,7 +21,7 @@ describe('Authentification', () => {
   });
 
   describe('POST /api/auth/register', () => {
-    it("crée le compte : 201 + jeton + utilisateur sans hash de mot de passe", async () => {
+    it('crée le compte : 201 + jeton + utilisateur sans hash de mot de passe', async () => {
       const response = await http()
         .post('/api/auth/register')
         .send({ username: 'alice', password: 'motdepasse' })
@@ -32,12 +36,14 @@ describe('Authentification', () => {
       expect(JSON.stringify(response.body)).not.toContain('motdepasse');
     });
 
-    it("stocke un hash scrypt, jamais le mot de passe en clair", async () => {
+    it('stocke un hash scrypt, jamais le mot de passe en clair', async () => {
       await http()
         .post('/api/auth/register')
         .send({ username: 'hashcheck', password: 'secret-en-clair' })
         .expect(201);
-      const stored = await t.prisma.user.findUniqueOrThrow({ where: { username: 'hashcheck' } });
+      const stored = await t.prisma.user.findUniqueOrThrow({
+        where: { username: 'hashcheck' },
+      });
       expect(stored.passwordHash).not.toContain('secret-en-clair');
       expect(stored.passwordHash.startsWith('$scrypt$')).toBe(true);
     });
@@ -112,7 +118,11 @@ describe('Authentification', () => {
         .send({ username: 'carole', password: DEFAULT_TEST_PASSWORD })
         .expect(200);
 
-      expect(response.body.user).toEqual({ id: expect.any(Number), username: 'carole', isAdmin: false });
+      expect(response.body.user).toEqual({
+        id: expect.any(Number),
+        username: 'carole',
+        isAdmin: false,
+      });
       await http()
         .get('/api/me')
         .set('Authorization', `Bearer ${response.body.token}`)
@@ -140,7 +150,10 @@ describe('Authentification', () => {
     });
 
     it('champs manquants → 400', async () => {
-      await http().post('/api/auth/login').send({ username: 'carole' }).expect(400);
+      await http()
+        .post('/api/auth/login')
+        .send({ username: 'carole' })
+        .expect(400);
     });
   });
 
@@ -154,7 +167,11 @@ describe('Authentification', () => {
         .set('Authorization', `Bearer ${dora.token}`)
         .expect(200);
 
-      expect(response.body).toEqual({ id: dora.id, username: 'dora', isAdmin: true });
+      expect(response.body).toEqual({
+        id: dora.id,
+        username: 'dora',
+        isAdmin: true,
+      });
     });
 
     it('sans jeton → 401', async () => {
@@ -162,20 +179,29 @@ describe('Authentification', () => {
     });
 
     it('jeton bidon → 401', async () => {
-      await http().get('/api/me').set('Authorization', 'Bearer pas.un.jeton').expect(401);
+      await http()
+        .get('/api/me')
+        .set('Authorization', 'Bearer pas.un.jeton')
+        .expect(401);
     });
 
     it('jeton signé avec un autre secret → 401', async () => {
       const forged =
         'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIn0.' +
         'dGhpcy1pcy1ub3QtYS12YWxpZC1zaWduYXR1cmUtYXQtYWxs';
-      await http().get('/api/me').set('Authorization', `Bearer ${forged}`).expect(401);
+      await http()
+        .get('/api/me')
+        .set('Authorization', `Bearer ${forged}`)
+        .expect(401);
     });
 
     it("jeton d'un utilisateur supprimé → 401", async () => {
       const ghost = await registerUser(t, 'fantome');
       await t.prisma.user.delete({ where: { id: ghost.id } });
-      await http().get('/api/me').set('Authorization', `Bearer ${ghost.token}`).expect(401);
+      await http()
+        .get('/api/me')
+        .set('Authorization', `Bearer ${ghost.token}`)
+        .expect(401);
     });
   });
 
