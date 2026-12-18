@@ -2,8 +2,6 @@ import { motion } from 'motion/react';
 import type { StandingRow } from '../../api/leagues';
 import { formatPlural } from './plural';
 
-/** Ordre d'affichage d'un podium : 2e, 1er, 3e (indices dans le classement renvoyé par l'API). */
-const PODIUM_DISPLAY_ORDER = [1, 0, 2];
 const PODIUM_MEDALS = ['🥇', '🥈', '🥉'];
 const STEP_DELAY_SECONDS = 0.25;
 const STEP_DURATION_SECONDS = 0.6;
@@ -16,20 +14,19 @@ interface PodiumProps {
 
 /**
  * Podium animé : les marches montent l'une après l'autre. Rang, médaille et hauteur de marche
- * viennent du rang renvoyé par l'API (deux joueurs peuvent être 2e) ; la place sur l'estrade suit l'ordre reçu.
+ * viennent du rang renvoyé par l'API (deux joueurs peuvent être 2e) ; le DOM garde l'ordre de l'API (lecture d'écran 1, 2, 3) et CSS (`order`) place
+ * la 2e marche à gauche, la 1re au centre.
  * Les mouvements sont coupés par `MotionConfig reducedMotion="user"` du parent.
  */
 export function Podium({ rows, currentUserId }: PodiumProps) {
   return (
     <ol className="podium" aria-label="Podium">
-      {PODIUM_DISPLAY_ORDER.map((position) => {
-        const row = rows[position];
-        if (!row) return null;
+      {rows.map((row, position) => {
         const isMe = row.userId === currentUserId;
         return (
           <motion.li
             key={row.userId}
-            className={`podium__step podium__step--${row.rank}${isMe ? ' is-me' : ''}`}
+            className={`podium__step podium__step--${row.rank} podium__slot--${position + 1}${isMe ? ' is-me' : ''}`}
             initial={{ opacity: 0, y: 60 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{

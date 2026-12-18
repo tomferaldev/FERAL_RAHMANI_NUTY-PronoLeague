@@ -1,6 +1,7 @@
 import type { LeagueSummary } from '../../api/leagues';
 import { Button } from '../Button';
 import { Card } from '../Card';
+import { formatPlural } from './plural';
 
 interface LeagueListProps {
   leagues: LeagueSummary[];
@@ -21,7 +22,7 @@ export function LeagueList({ leagues, onOpen }: LeagueListProps) {
             <div>
               <h3 className="league-match__teams">{league.name}</h3>
               <p className="match-card__kickoff">
-                {league.memberCount} membre{league.memberCount > 1 ? 's' : ''}
+                {formatPlural(league.memberCount, 'membre', 'membres')}
               </p>
             </div>
             <Button

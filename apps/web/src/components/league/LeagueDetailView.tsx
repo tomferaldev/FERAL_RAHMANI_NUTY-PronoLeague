@@ -3,6 +3,7 @@ import { fetchLeague, fetchStandings } from '../../api/leagues';
 import { useAuth } from '../../auth/AuthContext';
 import { Button } from '../Button';
 import { Card } from '../Card';
+import { formatPlural } from './plural';
 import { InviteCode } from './InviteCode';
 import { LeagueMatches } from './LeagueMatches';
 import { LoadError } from './LoadError';
@@ -45,8 +46,11 @@ export function LeagueDetailView({ leagueId, onBack }: LeagueDetailViewProps) {
           <Card>
             <InviteCode code={state.data.league.inviteCode} />
             <p className="field__hint">
-              {state.data.league.members.length} membre
-              {state.data.league.members.length > 1 ? 's' : ''}
+              {formatPlural(
+                state.data.league.members.length,
+                'membre',
+                'membres',
+              )}
             </p>
           </Card>
           <section className="league-section" aria-label="Classement">
