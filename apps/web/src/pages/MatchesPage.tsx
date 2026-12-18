@@ -44,6 +44,11 @@ export function MatchesPage() {
     };
   }, []);
 
+  /** Relit la liste sans écran de chargement (statuts recalculés par l'API). */
+  async function refresh() {
+    setState(await loadMatches());
+  }
+
   async function retry() {
     setState({ kind: 'loading' });
     setState(await loadMatches());
@@ -81,7 +86,11 @@ export function MatchesPage() {
           </Card>
         )}
         {state.kind === 'ready' && (
-          <MatchSections matches={state.matches} onSaved={replaceMatch} />
+          <MatchSections
+            matches={state.matches}
+            onSaved={replaceMatch}
+            onExpired={() => void refresh()}
+          />
         )}
       </section>
     </MotionConfig>
@@ -91,9 +100,10 @@ export function MatchesPage() {
 interface MatchSectionsProps {
   matches: MatchView[];
   onSaved: (match: MatchView) => void;
+  onExpired: () => void;
 }
 
-function MatchSections({ matches, onSaved }: MatchSectionsProps) {
+function MatchSections({ matches, onSaved, onExpired }: MatchSectionsProps) {
   if (matches.length === 0) {
     return <Card>Aucun match pour le moment : reviens bientôt !</Card>;
   }
@@ -106,7 +116,11 @@ function MatchSections({ matches, onSaved }: MatchSectionsProps) {
         <ul className="match-list">
           {sectionMatches.map((match) => (
             <li key={match.id}>
-              <MatchCard match={match} onSaved={onSaved} />
+              <MatchCard
+                match={match}
+                onSaved={onSaved}
+                onExpired={onExpired}
+              />
             </li>
           ))}
         </ul>
