@@ -5,7 +5,6 @@ import {
   HttpCode,
   HttpStatus,
   Param,
-  ParseIntPipe,
   Post,
 } from '@nestjs/common';
 import { CurrentUser } from '@nestjs/authentication';
@@ -18,6 +17,7 @@ import {
   type LeagueDetail,
   type LeagueWithMemberCount,
 } from './leagues.service.js';
+import { ParseIdPipe } from '../common/parse-id.pipe.js';
 
 @Controller('leagues')
 export class LeaguesController {
@@ -48,7 +48,7 @@ export class LeaguesController {
   @Get(':id')
   detail(
     @CurrentUser() user: AuthUser,
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id', ParseIdPipe) id: number,
   ): Promise<LeagueDetail> {
     return this.leagues.getDetail(id, user.id);
   }

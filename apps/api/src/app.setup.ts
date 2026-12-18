@@ -1,4 +1,5 @@
 import { INestApplication, ValidationPipe } from '@nestjs/common';
+import { HttpErrorFilter } from './common/http-error.filter.js';
 
 /**
  * Configuration commune à main.ts ET aux tests e2e.
@@ -13,6 +14,7 @@ export function configureApp(app: INestApplication): INestApplication {
       transform: true,
     }),
   );
+  app.useGlobalFilters(new HttpErrorFilter());
   app.enableShutdownHooks();
   return app;
 }
