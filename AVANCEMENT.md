@@ -23,6 +23,7 @@ Suivi global des étapes : [issues GitHub](https://github.com/tomferaldev/FERAL_
 | 2026-12-18 | Saisie du résultat par l'administrateur (`PUT /api/admin/matches/:id/result`), refusée avant le coup d'envoi (409), points recalculés à la lecture (1 point vérifié de bout en bout), test de triche « non-admin → 403 » | #6 | à venir | Claude Code (sous-agent Haiku : tests d'abord, puis implémentation) |
 | 2026-12-18 | Classement de la ligue (`GET /api/leagues/:id/standings`) : points calculés à la lecture, départage par scores exacts (R8), ex aequo au même rang, réservé aux membres (R6, test de triche), module `standings` indépendant de `leagues` | #8 | à venir | Claude Code (sous-agent Sonnet) |
 | 2026-12-18 | Pronostics des membres d'une ligue : `GET /api/leagues/:id/matches/:matchId/predictions`, seul le sien avant le coup d'envoi (filtre dans la requête), tous les membres + points après (R7), test de triche | #9 | à venir | Claude Code (sous-agent Sonnet) |
+| 2026-12-18 | Espace administrateur du front : création de match et saisie du résultat (#13) | #13 | à venir | Claude Code (sous-agent Haiku) |
 
 ## Rahmani
 
