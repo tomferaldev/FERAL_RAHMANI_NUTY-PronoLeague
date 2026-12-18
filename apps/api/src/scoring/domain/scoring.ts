@@ -4,12 +4,6 @@ export const EXACT_SCORE = 3;
 export const GOOD_OUTCOME = 1;
 export const WRONG_OUTCOME = 0;
 
-export const POINTS = {
-  exact: EXACT_SCORE,
-  goodOutcome: GOOD_OUTCOME,
-  wrongOutcome: WRONG_OUTCOME,
-} as const;
-
 export type Score = { homeScore: number; awayScore: number };
 
 export const HOME_WIN = 1;
@@ -29,7 +23,10 @@ export function outcomeOf(score: Score): Outcome {
 }
 
 export function isExactScore(prediction: Score, result: Score): boolean {
-  return prediction.homeScore === result.homeScore && prediction.awayScore === result.awayScore;
+  return (
+    prediction.homeScore === result.homeScore &&
+    prediction.awayScore === result.awayScore
+  );
 }
 
 export function computePoints(prediction: Score, result: Score): number {
