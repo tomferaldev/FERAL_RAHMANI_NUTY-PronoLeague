@@ -8,5 +8,7 @@ export default defineConfig({
     root: './',
     include: ['test/**/*.e2e-spec.ts'],
     globalSetup: ['test/support/global-setup.ts'],
+    // Secret factice réservé aux tests (les tests ne passent pas par main.ts ni par .env).
+    env: { AUTH_SECRET: 'secret-de-test-uniquement-pas-pour-la-prod-0123456789' },
   },
 });

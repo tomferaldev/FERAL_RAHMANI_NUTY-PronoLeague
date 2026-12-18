@@ -81,6 +81,8 @@ Générer un secret :
 node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
 ```
 
+L'API **refuse de démarrer** si `AUTH_SECRET` est absent ou fait moins de 32 octets (message explicite au lancement). Les tests e2e utilisent leur propre secret factice (`apps/api/vitest.config.e2e.ts`).
+
 `.env` est ignoré par git : il ne doit **jamais** être commité.
 
 Créer la base de données :
