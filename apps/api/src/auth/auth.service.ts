@@ -35,7 +35,7 @@ export class AuthService {
 
   async login(username: string, password: string): Promise<AuthResponse> {
     const found = await this.prisma.user.findUnique({ where: { username } });
-    // Hash vérifié même si le pseudo n'existe pas (hash factice) : même temps de réponse.
+    // PasswordHasher.verify fait le même travail même sans hash (pseudo inconnu) : même temps de réponse.
     const valid = await this.passwordHasher.verify(
       password,
       found?.passwordHash,
