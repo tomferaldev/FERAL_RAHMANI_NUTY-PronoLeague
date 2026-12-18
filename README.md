@@ -91,6 +91,10 @@ Créer la base de données :
 npm run setup
 ```
 
+Cette commande applique les migrations puis lance le **seed** (`apps/api/prisma/seed.ts`) : il crée le compte administrateur (`ADMIN_USERNAME` / `ADMIN_PASSWORD` de `.env`) et 10 matchs de démo (équipes fictives : 3 terminés avec résultat, 2 commencés sans résultat, 5 à venir). Elle est **idempotente** : on peut la relancer sans rien dupliquer (un compte déjà existant garde son mot de passe, un match déjà présent n'est pas modifié). Les coups d'envoi des matchs « à venir » sont relatifs à la date du **premier** `npm run setup` (ils ne glissent pas aux relances). Si un compte du même pseudo existe déjà, il n'est promu administrateur que s'il a le même mot de passe que `ADMIN_PASSWORD` (sinon le seed échoue : choisir un autre `ADMIN_USERNAME`). Elle refuse de s'exécuter si `ADMIN_PASSWORD` est absent, vaut encore `change-me` ou ne respecte pas les règles de l'inscription (pseudo 3-20 caractères `[a-zA-Z0-9_-]`, mot de passe 8-128 caractères).
+
+Pour se connecter en administrateur, utiliser le pseudo et le mot de passe de `ADMIN_USERNAME` / `ADMIN_PASSWORD`. Pour réinitialiser les matchs de démo, supprimer `apps/api/data/pronoleague.db` puis relancer `npm run setup`.
+
 ## Lancement
 
 ```bash

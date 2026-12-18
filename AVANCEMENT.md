@@ -15,6 +15,7 @@ Suivi global des étapes : [issues GitHub](https://github.com/tomferaldev/FERAL_
 | 2026-12-18 | Organisation : `AGENTS.md` pour 3 personnes et plusieurs agents, skill d'équipe, 24 issues ordonnées et labellisées | — | *(PR du socle)* | Claude Code |
 | 2026-12-18 | Authentification : inscription, connexion, `GET /api/me`, guard global (401 par défaut, `@Public()`), `@CurrentUser()`, hash scrypt, secret vérifié au démarrage, helpers de test `registerUser`/`makeAdmin` | #1 | à venir | Claude Code (sous-agent Opus : tests d'abord puis implémentation) |
 | 2026-12-18 | Calcul des points R1-R3 en domaine pur (`computePoints`, `outcomeOf`, `isExactScore`) avec tests unitaires | #3 | à venir | Claude Code (sous-agent Haiku) |
+| 2026-12-18 | Rôle administrateur (`@AdminOnly()`, `GET /api/admin/ping`, 403 pour un non-admin) et seed idempotent (admin depuis `.env` + 10 matchs de démo fictifs) branché dans `npm run setup` | #2 | à venir | Claude Code (sous-agent Sonnet) |
 
 ## Rahmani
 
