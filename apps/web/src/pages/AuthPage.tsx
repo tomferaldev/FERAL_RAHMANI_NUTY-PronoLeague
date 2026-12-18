@@ -12,6 +12,8 @@ type Mode = 'login' | 'register';
 /** Même règles que l'API, affichées pour le confort : l'API reste juge. */
 const USERNAME_PATTERN = '[a-zA-Z0-9_\\-]{3,20}';
 const USERNAME_HINT = '3 à 20 caractères : lettres, chiffres, _ ou -.';
+const PASSWORD_MAX_LENGTH = 128;
+const ERROR_ID = 'auth-error';
 const PASSWORD_HINT = '8 caractères minimum.';
 
 export function AuthPage() {
@@ -52,7 +54,7 @@ export function AuthPage() {
       </p>
       <Card className="auth__card">
         <div
-          role="tablist"
+          role="group"
           aria-label="Connexion ou inscription"
           className="tabs"
         >
@@ -60,8 +62,7 @@ export function AuthPage() {
             <button
               key={tab}
               type="button"
-              role="tab"
-              aria-selected={mode === tab}
+              aria-pressed={mode === tab}
               className="tabs__tab"
               onClick={() => switchMode(tab)}
             >
@@ -78,6 +79,7 @@ export function AuthPage() {
             pattern={isRegister ? USERNAME_PATTERN : undefined}
             title={isRegister ? USERNAME_HINT : undefined}
             hint={isRegister ? USERNAME_HINT : undefined}
+            errorId={error ? ERROR_ID : undefined}
             value={username}
             onChange={(event) => setUsername(event.target.value)}
           />
@@ -89,10 +91,12 @@ export function AuthPage() {
             required
             minLength={isRegister ? 8 : undefined}
             hint={isRegister ? PASSWORD_HINT : undefined}
+            maxLength={PASSWORD_MAX_LENGTH}
+            errorId={error ? ERROR_ID : undefined}
             value={password}
             onChange={(event) => setPassword(event.target.value)}
           />
-          <ErrorMessage message={error} />
+          <ErrorMessage id={ERROR_ID} message={error} />
           <Button type="submit" busy={sending}>
             {sending
               ? 'Envoi…'

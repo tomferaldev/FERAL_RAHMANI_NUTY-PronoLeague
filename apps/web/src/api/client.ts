@@ -5,6 +5,8 @@
 const TOKEN_STORAGE_KEY = 'pronoleague.token';
 const MESSAGE_API_UNREACHABLE =
   'API injoignable : vérifie que le serveur est lancé (npm run dev à la racine).';
+const MESSAGE_SERVER_ERROR =
+  'Le serveur a rencontré une erreur, réessaie dans un instant.';
 
 export class ApiError extends Error {
   readonly status: number;
@@ -14,9 +16,14 @@ export class ApiError extends Error {
     this.status = status;
   }
 
-  /** Vrai si l'API n'a pas répondu (réseau coupé, serveur arrêté, proxy en erreur). */
+  /** Vrai si l'API n'a pas répondu du tout (réseau coupé, serveur arrêté). */
   get isUnreachable(): boolean {
-    return this.status === 0 || this.status >= 500;
+    return this.status === 0;
+  }
+
+  /** Vrai si l'API a répondu par une erreur serveur (5xx). */
+  get isServerError(): boolean {
+    return this.status >= 500;
   }
 }
 
@@ -51,7 +58,7 @@ function extractMessage(status: number, body: unknown): string {
   const message = (body as { message?: string | string[] } | null)?.message;
   if (Array.isArray(message)) return message.join(' · ');
   if (typeof message === 'string') return message;
-  return status >= 500 ? MESSAGE_API_UNREACHABLE : `Erreur ${status}`;
+  return status >= 500 ? MESSAGE_SERVER_ERROR : `Erreur ${status}`;
 }
 
 export async function apiFetch<T>(
@@ -59,16 +66,18 @@ export async function apiFetch<T>(
   init: RequestInit = {},
 ): Promise<T> {
   const token = getToken();
+  const headers = new Headers(init.headers);
+  if (
+    init.body !== undefined &&
+    init.body !== null &&
+    !headers.has('Content-Type')
+  ) {
+    headers.set('Content-Type', 'application/json');
+  }
+  if (token) headers.set('Authorization', `Bearer ${token}`);
   let response: Response;
   try {
-    response = await fetch(`/api${path}`, {
-      ...init,
-      headers: {
-        'Content-Type': 'application/json',
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        ...init.headers,
-      },
-    });
+    response = await fetch(`/api${path}`, { ...init, headers });
   } catch {
     throw new ApiError(0, MESSAGE_API_UNREACHABLE);
   }

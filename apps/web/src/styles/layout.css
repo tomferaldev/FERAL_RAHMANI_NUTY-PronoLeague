@@ -46,7 +46,7 @@
   cursor: pointer;
 }
 
-.tabs__tab[aria-selected='true'] {
+.tabs__tab[aria-pressed='true'] {
   background: var(--accent);
   color: var(--accent-ink);
 }
@@ -129,4 +129,8 @@
 
 .placeholder > :last-child {
   margin-bottom: 0;
+}
+
+.content:focus {
+  outline: none;
 }

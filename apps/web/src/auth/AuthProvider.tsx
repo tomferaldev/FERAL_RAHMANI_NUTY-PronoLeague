@@ -44,7 +44,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       })
       .catch((error: unknown) => {
         if (cancelled) return;
-        if (error instanceof ApiError && error.isUnreachable) {
+        if (
+          error instanceof ApiError &&
+          (error.isUnreachable || error.isServerError)
+        ) {
           setStatus('unreachable');
         } else {
           endSession();
