@@ -7,7 +7,7 @@ Chaque tentative est couverte par un test d'intégration qui appelle l'API direc
 | Tentative | Règle | Réponse attendue | Test | Statut |
 |---|---|---|---|---|
 | Appeler une route sans être identifié | — | 401 | *à écrire* | ⬜ |
-| Voir le classement d'une ligue dont on n'est pas membre | R6 | 403 | *à écrire* | ⬜ |
+| Voir le classement d'une ligue dont on n'est pas membre | R6 | 403 | `apps/api/test/security/r6-classement-non-membre.e2e-spec.ts` (non-membre : 403 ; propriétaire : 200) | ✅ |
 | Lire les pronostics des autres avant le coup d'envoi | R7 | seul son propre pronostic | *à écrire* | ⬜ |
 | Pronostiquer après le coup d'envoi | R4 | 403 | `apps/api/test/security/r4-pronostic-apres-coup-envoi.e2e-spec.ts` (1 h après, pile au coup d'envoi, modification après coup : 403 et base inchangée) | ✅ |
 | Modifier le pronostic d'un autre joueur en envoyant son identifiant | R5 | pronostic de l'autre inchangé | `apps/api/test/security/r5-pronostic-d-un-autre.e2e-spec.ts` (`userId` d'Alice dans le corps ou la query, `id`/`matchId` dans le corps : celui d'Alice inchangé en base, seul celui de Bob écrit) | ✅ |

@@ -7,6 +7,7 @@ import { LeaguesModule } from './leagues/leagues.module.js';
 import { MatchesModule } from './matches/matches.module.js';
 import { PredictionsModule } from './predictions/predictions.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
+import { StandingsModule } from './standings/standings.module.js';
 
 /**
  * Module racine. Chaque fonctionnalité (auth, admin, leagues, matches, predictions…)
@@ -22,6 +23,7 @@ import { PrismaModule } from './prisma/prisma.module.js';
     LeaguesModule,
     MatchesModule,
     PredictionsModule,
+    StandingsModule,
   ],
 })
 export class AppModule {}
