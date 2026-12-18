@@ -11,7 +11,7 @@ Chaque tentative est couverte par un test d'intégration qui appelle l'API direc
 | Lire les pronostics des autres avant le coup d'envoi | R7 | seul son propre pronostic | *à écrire* | ⬜ |
 | Pronostiquer après le coup d'envoi | R4 | 403 | `apps/api/test/security/r4-pronostic-apres-coup-envoi.e2e-spec.ts` (1 h après, pile au coup d'envoi, modification après coup : 403 et base inchangée) | ✅ |
 | Modifier le pronostic d'un autre joueur en envoyant son identifiant | R5 | pronostic de l'autre inchangé | `apps/api/test/security/r5-pronostic-d-un-autre.e2e-spec.ts` (`userId` d'Alice dans le corps ou la query, `id`/`matchId` dans le corps : celui d'Alice inchangé en base, seul celui de Bob écrit) | ✅ |
-| Saisir un résultat sans être administrateur | — | 403 | *à écrire* | ⬜ |
+| Saisir un résultat sans être administrateur | — | 403 | `apps/api/test/security/resultat-non-admin.e2e-spec.ts` | ✅ |
 | Envoyer un score négatif ou non entier | — | 400 | *à écrire* | ⬜ |
 
 ## 2. Failles trouvées
