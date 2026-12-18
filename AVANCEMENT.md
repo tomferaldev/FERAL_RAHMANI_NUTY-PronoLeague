@@ -14,6 +14,7 @@ Suivi global des étapes : [issues GitHub](https://github.com/tomferaldev/FERAL_
 | 2026-12-18 | Socle du projet : monorepo, API NestJS, base SQLite, horloge injectable, outillage de test, front minimal | — | *(PR du socle)* | Claude Code (génération, vérifiée sur clone neuf) |
 | 2026-12-18 | Organisation : `AGENTS.md` pour 3 personnes et plusieurs agents, skill d'équipe, 24 issues ordonnées et labellisées | — | *(PR du socle)* | Claude Code |
 | 2026-12-18 | Authentification : inscription, connexion, `GET /api/me`, guard global (401 par défaut, `@Public()`), `@CurrentUser()`, hash scrypt, secret vérifié au démarrage, helpers de test `registerUser`/`makeAdmin` | #1 | à venir | Claude Code (sous-agent Opus : tests d'abord puis implémentation) |
+| 2026-12-18 | Calcul des points R1-R3 en domaine pur (`computePoints`, `outcomeOf`, `isExactScore`) avec tests unitaires | #3 | à venir | Claude Code (sous-agent Haiku) |
 
 ## Rahmani
 
