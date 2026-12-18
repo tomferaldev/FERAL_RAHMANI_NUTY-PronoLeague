@@ -19,6 +19,7 @@ Suivi global des étapes : [issues GitHub](https://github.com/tomferaldev/FERAL_
 | 2026-12-18 | Ligues : création avec code d'invitation unique (6 caractères sans ambiguïté, nouvelle tentative sur collision), rejoindre par code (idempotent), mes ligues, détail réservé aux membres, garde `assertMember` réutilisable | #7 | à venir | Claude Code (sous-agent Sonnet) |
 | 2026-12-18 | Matchs : création par un administrateur (date avec fuseau obligatoire), liste et détail avec statut (`upcoming`/`locked`/`finished`), pronostic du joueur et points ; `isBeforeKickoff`, `matchStatus` et `MatchesService.findByIdOrThrow` réutilisables | #4 | à venir | Claude Code (sous-agent Sonnet : tests d'abord pour le domaine, puis implémentation) |
 | 2026-12-18 | Front : inscription / connexion, jeton en localStorage géré par `api/client.ts`, `useAuth()`, retour à la connexion sur 401, navigation Matchs · Ligues · Profil · Admin (si admin), composants et thème « jeu » réutilisables | #10 | à venir | Claude Code (sous-agent Sonnet) |
+| 2026-12-18 | Saisie du résultat par l'administrateur (`PUT /api/admin/matches/:id/result`), refusée avant le coup d'envoi (409), points recalculés à la lecture (1 point vérifié de bout en bout), test de triche « non-admin → 403 » | #6 | à venir | Claude Code (sous-agent Haiku : tests d'abord, puis implémentation) |
 
 ## Rahmani
 
