@@ -24,7 +24,7 @@ Groupe : **Feral · Rahmani · Nuty**.
 |---|---|
 | API REST | NestJS 12 (TypeScript) |
 | Base de données | SQLite via Prisma 7 (un simple fichier, aucun serveur à installer) |
-| Front / jeu | React 19 + Vite |
+| Front / jeu | React 19 + Vite + Motion (animations) |
 | Tests | Vitest (unitaires) + Supertest (intégration) |
 | Qualité | oxlint, Prettier |
 
