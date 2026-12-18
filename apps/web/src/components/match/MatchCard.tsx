@@ -10,24 +10,27 @@ import { formatKickoff } from './format';
 import { useTimeUntil } from './useTimeUntil';
 
 const HTTP_FORBIDDEN = 403;
+const UNEXPECTED_ERROR_MESSAGE =
+  "Une erreur inattendue est survenue, ton prono n'a pas été enregistré.";
 
 interface MatchCardProps {
   match: MatchView;
   /** Remplace le match dans la liste par la vue renvoyée par l'API. */
   onSaved: (match: MatchView) => void;
+  /** Appelé quand le compte à rebours atteint 0 : la liste est relue depuis l'API. */
+  onExpired: () => void;
 }
 
 /**
  * Carte d'un match. Le verrouillage au compte à rebours n'est qu'un confort :
  * l'API refuse elle-même tout pronostic à partir du coup d'envoi (403, R4).
  */
-export function MatchCard({ match, onSaved }: MatchCardProps) {
-  const remainingMs = useTimeUntil(match.kickoffAt);
+export function MatchCard({ match, onSaved, onExpired }: MatchCardProps) {
+  const remainingMs = useTimeUntil(match.kickoffAt, onExpired);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [refusedByApi, setRefusedByApi] = useState(false);
   const [goalCount, setGoalCount] = useState(0);
-  const errorId = `match-${match.id}-error`;
   const isOpen =
     match.status === 'upcoming' && remainingMs > 0 && !refusedByApi;
 
@@ -38,7 +41,10 @@ export function MatchCard({ match, onSaved }: MatchCardProps) {
       onSaved(await savePrediction(match.id, score));
       setGoalCount((count) => count + 1);
     } catch (caught) {
-      if (!(caught instanceof ApiError)) throw caught;
+      if (!(caught instanceof ApiError)) {
+        setError(UNEXPECTED_ERROR_MESSAGE);
+        return;
+      }
       setError(caught.message);
       if (caught.status === HTTP_FORBIDDEN) setRefusedByApi(true);
     } finally {
@@ -49,7 +55,6 @@ export function MatchCard({ match, onSaved }: MatchCardProps) {
   return (
     <Card
       className={`match-card match-card--${isOpen ? 'open' : match.status}`}
-      aria-describedby={error ? errorId : undefined}
     >
       <h3 className="match-card__teams">
         {match.homeTeam} <span className="match-card__vs">vs</span>{' '}
@@ -71,7 +76,7 @@ export function MatchCard({ match, onSaved }: MatchCardProps) {
           />
         </>
       )}
-      <ErrorMessage id={errorId} message={error} />
+      <ErrorMessage message={error} />
     </Card>
   );
 }

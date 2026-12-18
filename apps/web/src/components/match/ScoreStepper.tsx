@@ -35,7 +35,7 @@ export function ScoreStepper({
         >
           −
         </motion.button>
-        <output className="stepper__value" aria-live="polite">
+        <output className="stepper__value">
           <AnimatePresence mode="popLayout" initial={false}>
             <motion.span
               key={value}
