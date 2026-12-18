@@ -32,7 +32,7 @@ describe('Triche · R4 · pronostiquer après le coup d\'envoi', () => {
   afterAll(async () => { await t.close(); });
 
   it('refuse avec 403 un pronostic envoyé 1 h après le coup d\'envoi', async () => {
-    // … créer un joueur et un match à 18:00Z (helpers du lot A)
+    // … créer un joueur et un match à 18:00Z (helpers de l'issue #1 : registerUser, makeAdmin)
     t.clock.set('2026-06-01T19:00:00Z'); // 1 h APRÈS
     await request(t.app.getHttpServer())
       .put(`/api/matches/${matchId}/prediction`)

@@ -1,0 +1,25 @@
+# Avancement · grosses avancées de chaque membre
+
+Synthèse de **ce que chaque membre a fait de significatif** : fonctionnalité fusionnée, faille trouvée et corrigée, refactoring, décision technique, livrable. Pour le détail : `JOURNAL.md` (prompt par prompt) et l'historique git (commit par commit).
+
+**Règles** (voir `AGENTS.md` > Organisation) : chacun écrit **uniquement dans sa section**, une ligne **ajoutée en bas** de son tableau, pour une avancée **fusionnée sur `main`** ou un livrable terminé.
+
+Suivi global des étapes : [issues GitHub](https://github.com/tomferaldev/FERAL_RAHMANI_NUTY-PronoLeague/issues) (labels `étape`, `complexité`, domaine).
+
+## Feral
+
+| Date | Avancée | Issue | PR | IA utilisée (rôle) |
+|---|---|---|---|---|
+| 2026-12-18 | Choix de la stack (NestJS + Prisma/SQLite + React) et fiche `docs/decisions/0001-stack.md` | — | *(PR du socle)* | Claude Code (proposition, recadrée) |
+| 2026-12-18 | Socle du projet : monorepo, API NestJS, base SQLite, horloge injectable, outillage de test, front minimal | — | *(PR du socle)* | Claude Code (génération, vérifiée sur clone neuf) |
+| 2026-12-18 | Organisation : `AGENTS.md` pour 3 personnes et plusieurs agents, skill d'équipe, 24 issues ordonnées et labellisées | — | *(PR du socle)* | Claude Code |
+
+## Rahmani
+
+| Date | Avancée | Issue | PR | IA utilisée (rôle) |
+|---|---|---|---|---|
+
+## Nuty
+
+| Date | Avancée | Issue | PR | IA utilisée (rôle) |
+|---|---|---|---|---|

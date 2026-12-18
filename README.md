@@ -5,7 +5,7 @@ Jeu de pronostics de football entre amis. Crée une ligue, invite tes amis avec 
 Projet final du module **DEVE561 · Coder avec l'IA générative** (EPSI, CDA 3e année).
 Groupe : **Feral · Rahmani · Nuty**.
 
-> 🚧 **État** : le socle technique est en place (API, base, outillage de test, front). Les fonctionnalités sont développées par lots ; voir [Avancement](#avancement).
+> 🚧 **État** : le socle technique est en place (API, base, outillage de test, front). Les fonctionnalités sont suivies dans les [issues](https://github.com/tomferaldev/FERAL_RAHMANI_NUTY-PronoLeague/issues) ; voir [Avancement](#avancement).
 
 ## Sommaire
 - [Stack](#stack)
@@ -135,6 +135,7 @@ apps/
   web/                  front React (jeu)
 docs/                   spécification, modèle de données, API, décisions, audit
 AGENTS.md               règles de l'équipe et des agents IA (CLAUDE.md l'importe)
+AVANCEMENT.md           grosses avancées de chaque membre
 JOURNAL.md              journal des prompts
 .claude/skills, .agents/skills   skills pour les agents IA
 ```
@@ -149,10 +150,14 @@ JOURNAL.md              journal des prompts
 
 ## Avancement
 
-| Lot | Contenu | État |
+- **Étapes de l'application** : [issues GitHub](https://github.com/tomferaldev/FERAL_RAHMANI_NUTY-PronoLeague/issues), numérotées dans l'ordre de réalisation (`1.1` → `5.5`) et labellisées par étape, complexité et domaine.
+- **Grosses avancées de chaque membre** : [`AVANCEMENT.md`](AVANCEMENT.md).
+
+| Étape | Issues | État |
 |---|---|---|
 | 0 · Socle | monorepo, Prisma + SQLite, horloge, outillage de test, front minimal | ✅ |
-| A · Auth & admin | inscription, connexion, admin, matchs, résultats, seed | ⬜ |
-| B · Matchs, pronostics & points | R1-R5, R8 | ⬜ |
-| C · Ligues & jeu | création/jonction, R6, R7, couche jeu | ⬜ |
-| Transverse | tests de triche, mutations, refactoring, rapport, vidéo | ⬜ |
+| 1 · Fondations | #1 authentification · #2 admin et seed | ⬜ |
+| 2 · Métier | #3 points · #4 matchs · #5 pronostics · #6 résultats · #7 ligues · #8 classement · #9 pronostics révélés | ⬜ |
+| 3 · Front & jeu | #10 connexion · #11 matchs · #12 ligues · #13 admin · #14 jeu | ⬜ |
+| 4 · Qualité & sécurité | #15 erreurs · #16 triche · #17 mutations · #18 refactoring · #19 secrets | ⬜ |
+| 5 · Rendu | #20 specs · #21 README testé · #22 rapport · #23 vidéo · #24 checklist | ⬜ |

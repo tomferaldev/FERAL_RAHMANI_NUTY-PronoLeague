@@ -16,7 +16,7 @@ Parcours qui doit fonctionner de bout en bout : inscription et connexion · cré
 | API REST | NestJS 12 · TypeScript · ESM | `apps/api` |
 | Base de données | SQLite via Prisma 7 (adaptateur libSQL, aucune compilation native) | `apps/api/prisma` |
 | Tests | Vitest (unitaires) + Supertest (intégration sur l'API réelle) | `apps/api/src/**/*.spec.ts`, `apps/api/test/` |
-| Front / jeu | React 19 · Vite · Framer Motion (ajouté par le lot C) | `apps/web` |
+| Front / jeu | React 19 · Vite · Framer Motion (ajouté par l'issue #11) | `apps/web` |
 | Qualité | oxlint (`--deny-warnings`) · Prettier | racine |
 | Monorepo | npm workspaces (Node ≥ 22.12, **npm ≥ 11**) | `package.json` racine |
 
@@ -28,7 +28,7 @@ Toute nouvelle dépendance est vérifiée sur **npmjs.com** (nom exact, éditeur
 | Commande | Effet |
 |---|---|
 | `npm install` | installe les deux applications et génère le client Prisma |
-| `npm run setup` | crée/met à jour la base SQLite (migrations). Le lot A y ajoutera le seed : compte admin + matchs de démo |
+| `npm run setup` | crée/met à jour la base SQLite (migrations). L'issue #2 y ajoutera le seed : compte admin + matchs de démo |
 | `npm run dev` | lance l'API (http://localhost:3000/api) et le front (http://localhost:5173) |
 | `npm test` | tests unitaires puis tests d'intégration de l'API |
 | `npm run lint` | oxlint sur l'API et le front : **0 erreur, 0 avertissement** |
@@ -55,33 +55,37 @@ R5 et l'unicité du code d'invitation sont garanties **par le schéma de la base
 
 ## Organisation de l'équipe (3 personnes, plusieurs agents)
 
-### Répartition des lots
-Chaque lot a **un responsable humain**, qui pilote ses agents, relit leur code et doit pouvoir l'expliquer. Chaque membre doit malgré tout pouvoir expliquer **tout** le code rendu : on relit les PR des autres pour ça. Les commits de chacun doivent apparaître dans l'historique (la note peut être individualisée).
+### Suivi du travail : les issues GitHub
+Les étapes de l'application sont des **issues GitHub numérotées dans l'ordre de réalisation** (`1.1`, `1.2`, `2.1`…). Chaque issue indique les règles concernées, ses dépendances (`Dépend de #…`), une checklist et des critères d'acceptation. Les labels permettent de choisir quoi prendre :
 
-| Lot | Périmètre | Fichiers / dossiers principaux | Responsable | Dépend de |
-|---|---|---|---|---|
-| 0 · Socle | monorepo, Prisma, horloge, config, outillage de test, README | `apps/api/src/{prisma,clock,config}`, `apps/api/test/support`, racine | *(fait — commun)* | — |
-| A · Auth & admin | inscription, connexion, guard global (401), rôle admin (403), création de matchs, saisie des résultats, seed | `apps/api/src/auth`, `apps/api/src/admin`, `apps/api/prisma/seed.ts`, écrans connexion/admin | *Membre 1 — à compléter* | Socle |
-| B · Matchs, pronostics & points | R1-R3 (calcul des points), R4-R5 (saisie avant coup d'envoi), R8 (classement), liste des matchs | `apps/api/src/{scoring,matches,predictions,standings}`, écrans matchs/pronostics | *Membre 2 — à compléter* | Socle (+ A pour les tests e2e) |
-| C · Ligues & jeu | création/jonction par code, R6, R7, couche jeu (XP, badges, animations, podium) | `apps/api/src/leagues`, `apps/web/src/game`, écrans ligues/classement | *Membre 3 — à compléter* | Socle (+ A, B pour le classement) |
-| Transverse | tests de triche (§ 2.1), mutations (`docs/audit.md`), refactoring, rapport, vidéo | `apps/api/test/security`, `docs/` | **tous** | — |
+| Famille | Labels | Usage |
+|---|---|---|
+| Ordre | `étape 1 · fondations` → `étape 5 · rendu` | finir une étape avant d'attaquer la suivante (sauf issues sans dépendance) |
+| Complexité | `complexité · faible` / `moyenne` / `élevée` | équilibrer la charge, réserver les `élevée` à quelqu'un de disponible |
+| Domaine | `api`, `front`, `jeu`, `tests`, `sécurité`, `documentation` | savoir où se situe le travail |
 
-Pour démarrer sans attendre le lot A, les lots B et C écrivent d'abord leurs **fonctions pures** (points, classement, badges) et leurs tests unitaires, puis branchent les routes une fois `@CurrentUser()` fusionné sur `main`.
+Pas de répartition figée : **on s'assigne une issue avant de la commencer** (assignee GitHub), on ne prend que des issues dont les dépendances sont fusionnées, et la PR la ferme (`Closes #N` dans sa description). Chaque membre doit pouvoir expliquer **tout** le code rendu : on relit les PR des autres pour ça. Les commits de chacun doivent apparaître dans l'historique (la note peut être individualisée).
+
+### Grosses avancées de chaque membre : `AVANCEMENT.md`
+`AVANCEMENT.md` garde une trace lisible de **ce que chaque membre a fait de significatif** (une fonctionnalité fusionnée, une faille trouvée et corrigée, un refactoring, une décision technique, un livrable). Ce n'est ni le journal de prompts (`JOURNAL.md`, détail prompt par prompt) ni l'historique git (détail commit par commit) : c'est la synthèse qui sert au rapport et à la restitution.
+- Chaque membre écrit **uniquement dans sa propre section**, en ajoutant une ligne **en bas** de son tableau (évite les conflits de fusion).
+- Une ligne par avancée **fusionnée sur `main`** (ou livrable terminé), avec l'issue et la PR.
+- Un agent qui termine une issue propose la ligne correspondante dans la même PR, dans la section de l'auteur de la PR.
 
 ### Règles pour travailler à plusieurs agents en parallèle
-- **Un agent = une branche = un dossier de travail.** Deux agents ne travaillent jamais sur la même branche ni dans le même dossier. Pour faire tourner plusieurs agents en même temps : `git worktree add ../pronoleague-<sujet> -b feature/<sujet> main`.
-- **Rester dans son lot.** Un agent ne modifie que les fichiers de son lot. S'il doit toucher un fichier d'un autre lot, il s'arrête et le signale à son responsable, qui prévient le responsable concerné.
-- **Fichiers partagés** (`app.module.ts`, `schema.prisma`, `package.json`, `AGENTS.md`, `apps/web/src/App.tsx`) : modifications minimales (ajouter une ligne, pas réorganiser), annoncées à l'équipe, et la PR est fusionnée vite pour limiter les conflits.
+- **Un agent = une issue = une branche = un dossier de travail.** Deux agents ne travaillent jamais sur la même branche ni dans le même dossier. Pour faire tourner plusieurs agents en même temps : `git worktree add ../pronoleague-<sujet> -b feature/<n°issue>-<sujet> main`.
+- **Rester dans le périmètre de son issue.** Un agent ne modifie que ce que son issue demande. S'il doit toucher un module sur lequel une autre issue est en cours, il s'arrête et le signale à son humain, qui prévient la personne concernée.
+- **Fichiers partagés** (`app.module.ts`, `schema.prisma`, `package.json`, `AGENTS.md`, `apps/web/src/App.tsx`, `test/support/`) : modifications minimales (ajouter une ligne, pas réorganiser), annoncées à l'équipe, et la PR est fusionnée vite pour limiter les conflits.
 - **Schéma de base** : une seule PR qui touche `schema.prisma` à la fois. Rebaser sur `main` **avant** de générer la migration (`npm run db:migrate`), jamais de migration modifiée après fusion.
 - **Avant de commencer** : `git switch main && git pull`, puis créer la branche. **Avant d'ouvrir la PR** : rebaser (ou fusionner) `main` dans la branche, relancer tests et lint.
-- **Un agent ne fusionne jamais une PR, ne pousse jamais sur `main`, ne force jamais un push.** La fusion est une décision humaine, après relecture.
-- **Relecture croisée** : une PR est relue et approuvée par un **autre membre** que son responsable. Une revue par un agent IA est un plus, jamais un remplacement.
-- Dans la description de la PR : lot, agent(s)/outil(s) utilisé(s), lignes `JOURNAL.md` concernées, comment tester.
+- **Un agent ne fusionne jamais une PR, ne pousse jamais sur `main`, ne force jamais un push, ne ferme jamais une issue à la main.** La fusion est une décision humaine, après relecture.
+- **Relecture croisée** : une PR est relue et approuvée par un **autre membre** que son auteur. Une revue par un agent IA est un plus, jamais un remplacement.
+- Dans la description de la PR : `Closes #N`, agent(s)/outil(s) utilisé(s), lignes `JOURNAL.md` concernées, comment tester.
 
 ## Workflow Git (obligatoire)
 - **Jamais de commit ni de push direct sur `main`** : c'est la prod. `main` est protégée, on fusionne uniquement par pull request.
-- Tout travail se fait sur une branche dédiée, créée depuis `main` à jour : `feature/<sujet>`, `fix/<sujet>`, `test/<sujet>`, `refactor/<sujet>`, `docs/<sujet>`.
-- Une sous-étape = une branche = une PR, relue par un autre membre du groupe avant fusion. Le **refactoring** a sa propre PR, avec une description « avant / après », et **ne modifie aucun test**.
+- Tout travail se fait sur une branche dédiée, créée depuis `main` à jour : `feature/<n°issue>-<sujet>`, `fix/…`, `test/…`, `refactor/…`, `docs/…` (ex. `feature/5-pronostics`).
+- Une issue = une branche = une PR, relue par un autre membre du groupe avant fusion. Le **refactoring** a sa propre PR, avec une description « avant / après », et **ne modifie aucun test**.
 - Commits courts et ciblés, au format conventionnel : `feat:`, `fix:`, `test:`, `docs:`, `chore:`, `refactor:` (portée conseillée : `feat(leagues): …`).
 - Avant d'ouvrir une PR, dans cet ordre :
   1. `npm test` → **tous verts** ;
@@ -143,6 +147,7 @@ La doc fait partie du changement : une PR qui modifie un comportement met à jou
 | `docs/decisions/NNNN-*.md` | décisions d'architecture (contexte, décision, alternatives) | un choix technique structurant est fait |
 | `docs/audit.md` | audit de sécurité et tableau des mutations | une faille ou une mutation est testée |
 | `JOURNAL.md` | prompts importants (voir ci-dessous) | après chaque prompt important |
+| `AVANCEMENT.md` | grosses avancées de chaque membre (voir « Organisation ») | à chaque avancée significative fusionnée |
 
 `docs/specification-v0.md` est une trace historique du TD1 : ne pas la corriger.
 
@@ -152,10 +157,10 @@ Après chaque prompt important, l'agent ajoute **lui-même** une ligne dans `JOU
 - **Prompt important** : choix technique, spécification, modèle de données, génération ou correction de code métier, tests, sécurité, refactoring, ou toute réponse de l'IA qui a dû être corrigée. Pas de ligne pour un simple échange de clarification.
 - Une ligne par prompt important, pas par message, **ajoutée en bas du tableau** (jamais de réécriture des lignes existantes : à 3 personnes en parallèle, ça évite les conflits de fusion), au format :
 
-| Date | Auteur | Lot | Objectif | Prompt (résumé) | Agent / outil | Résultat | Verdict | Correction apportée |
+| Date | Auteur | Issue | Objectif | Prompt (résumé) | Agent / outil | Résultat | Verdict | Correction apportée |
 |---|---|---|---|---|---|---|---|---|
 
-- **Auteur** : le membre du groupe qui a lancé le prompt. **Agent / outil** : par ex. Claude Code, Codex, Cursor, ChatGPT.
+- **Auteur** : le membre du groupe qui a lancé le prompt. **Issue** : `#N` (ou `—` hors issue). **Agent / outil** : par ex. Claude Code, Codex, Cursor, ChatGPT.
 - **Verdict** : `OK`, `Partiel` ou `Rejeté`.
 - **Correction apportée** est la colonne la plus importante : ce que l'IA a raté, comment l'erreur a été repérée (test, doc officielle, relecture, exécution) et ce qui a été changé. Ne jamais embellir : une erreur de l'IA s'écrit telle quelle.
 - Le résumé du prompt ne contient jamais de secret ni de donnée réelle.

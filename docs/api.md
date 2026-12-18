@@ -1,11 +1,11 @@
 # API REST
 
-Préfixe : `/api`. Corps et réponses en JSON. Authentification : en-tête `Authorization: Bearer <jeton>` (ajoutée par le lot A).
+Préfixe : `/api`. Corps et réponses en JSON. Authentification : en-tête `Authorization: Bearer <jeton>` (ajoutée par l'issue #1).
 
 Erreurs : `{ "statusCode": 400, "message": "…", "error": "Bad Request" }`.
 
-| Méthode | Route | Auth | Corps | Réponses | Lot |
+| Méthode | Route | Auth | Corps | Réponses | Issue |
 |---|---|---|---|---|---|
-| GET | `/api/health` | non | — | 200 `{ "status": "ok" }` | Socle |
+| GET | `/api/health` | non | — | 200 `{ "status": "ok" }` | socle |
 
-*Chaque lot ajoute ici ses routes dans la PR qui les crée.*
+*Chaque PR qui crée une route l'ajoute ici.*
