@@ -26,6 +26,7 @@ Suivi global des étapes : [issues GitHub](https://github.com/tomferaldev/FERAL_
 | 2026-12-18 | Front des matchs : cartes avec compte à rebours, sélecteur de score animé, cadenas au coup d'envoi sans rechargement, résultat et points ; ajout de `motion` (fiche 0002) | #11 | à venir | Claude Code (sous-agent Opus, vérifié dans Chromium avec Playwright) |
 | 2026-12-18 | Espace administrateur du front : création de match et saisie du résultat (#13) | #13 | à venir | Claude Code (sous-agent Haiku) |
 | 2026-12-18 | Front des ligues : créer (code copiable avec repli), rejoindre par code, classement avec podium animé (ex aequo au rang de l'API, joueur mis en évidence), pronostics par match révélés ou « 🔒 cachés » | #12 | à venir | Claude Code (sous-agent Sonnet, vérifié dans Chromium avec Playwright) |
+| 2026-12-18 | Robustesse de l'API : format d'erreur unique en français (`HttpErrorFilter`), identifiants validés partout (`ParseIdPipe`, plus de 500 sur un identifiant trop grand), tableau des codes par route dans `docs/api.md` | #15 | à venir | Claude Code (sous-agent Haiku : tests d'abord, puis implémentation) |
 
 ## Rahmani
 
